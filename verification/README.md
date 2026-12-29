@@ -11,7 +11,8 @@ recorded floor (`mutation_report.json`), milestone checkpoints replay
 (`milestones_report.json`), the SPDX scan finds no copyleft dependency
 (`spdx_inventory.json`), the container definition is isolated and
 pinned (`container_check.json`), the model trial and anti-cheat records
-exist, and `sha256sum -c verification/SHA256SUMS` matches every file.
+exist, and `python3 verification/make_manifest.py --check` matches
+every file.
 
 Pass `--write-logs` to refresh the recorded logs, reports and manifest
 after an intentional change. Without the flag nothing in the repository

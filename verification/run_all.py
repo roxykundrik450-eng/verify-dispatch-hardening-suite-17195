@@ -7,7 +7,6 @@ manifest after an intentional change.
 
 import json
 import pathlib
-import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,6 +15,7 @@ from check_container import check as check_container
 from check_milestones import check_milestones
 from harness import ROOT, oracle_run
 from make_manifest import rebuild as rebuild_manifest
+from make_manifest import verify as verify_manifest
 from model_trial import write_trial_files
 from run_mutations import run_mutations
 from run_neg_controls import run_controls
@@ -154,13 +154,11 @@ def main(argv):
         count = rebuild_manifest()
         print("manifest entries: %d" % count)
 
-    sha = subprocess.run(["sha256sum", "-c", "verification/SHA256SUMS"],
-                         cwd=ROOT, capture_output=True, text=True)
-    sha_lines = [line for line in sha.stdout.splitlines()
-                 if line.endswith(": OK")]
-    print("sha256sum: %d files OK exit=%d" % (len(sha_lines), sha.returncode))
-    if sha.returncode != 0:
-        problems.append("sha256sum verification failed")
+    sha_ok, sha_problems = verify_manifest()
+    print("sha256 manifest: %d files OK" % sha_ok)
+    if sha_problems:
+        problems.append("sha256 manifest verification failed: %s"
+                        % "; ".join(sha_problems[:5]))
 
     if problems:
         print("FAIL: " + "; ".join(problems))

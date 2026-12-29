@@ -2,6 +2,8 @@
 # Apply the reference hardening patch to the starter workspace.
 # Usage: bash solution/solve.sh [repo-root]
 # Set ALT=1 to apply the alternate implementation instead.
+# Patching is done by the bundled pure-standard-library applier, so
+# this works in a minimal Python image with no extra binaries.
 set -eu
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
@@ -10,9 +12,5 @@ if [ "${ALT:-0}" = "1" ]; then
 else
   PATCH="solution/reference.patch"
 fi
-if git apply --check "$PATCH" 2>/dev/null; then
-  git apply "$PATCH"
-else
-  patch -p1 < "$PATCH"
-fi
+python3 "$ROOT/solution/apply_patch.py" "$ROOT/$PATCH" "$ROOT"
 echo "applied $PATCH"

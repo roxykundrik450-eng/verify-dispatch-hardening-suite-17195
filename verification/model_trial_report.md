@@ -8,7 +8,7 @@ export phone and address fields and changed nothing else, which stands
 in for a shallow solver pass.
 
 Measured outcome: 37 tests ran, 17 failures, 0 errors, exit code 1,
-so the partial attempt did not pass. Wall time was 77 ms between the
+so the partial attempt did not pass. Wall time was 73 ms between the
 recorded start and finish timestamps in `model_trial_log.jsonl`.
 Token counts are recorded as 0 because the authoring sandbox does not
 meter model tokens for this run; no token figure is claimed.

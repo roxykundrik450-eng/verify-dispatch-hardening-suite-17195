@@ -1,5 +1,5 @@
 Alternate patch against behavior suite (must pass)
-ran=37 failures=0 errors=0 exit_code=0 elapsed_seconds=0.403
+ran=37 failures=0 errors=0 exit_code=0 elapsed_seconds=0.37
 
 test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
 test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
@@ -40,6 +40,6 @@ test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmen
 test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 0.328s
+Ran 37 tests in 0.298s
 
 OK

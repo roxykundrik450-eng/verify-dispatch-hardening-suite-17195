@@ -24,7 +24,7 @@ reference and alternate patches both passed it, every negative control
 was rejected, the mutation kill rate cleared its floor, milestone
 checkpoints replayed, the SPDX scan found no copyleft dependency, the
 container definition passed isolation checks, and
-`sha256sum -c verification/SHA256SUMS` matched. Recorded logs live in
+`python3 verification/make_manifest.py --check` matched. Recorded logs live in
 `verification/` as `baseline_fail.log`, `reference_pass.log`,
 `alternative_pass.log` and `neg_controls.log`. Refresh them with
 `bash verification/run_all.sh --write-logs`.

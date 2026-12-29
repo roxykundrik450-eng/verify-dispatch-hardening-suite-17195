@@ -4,7 +4,7 @@
   "survived": 0,
   "kill_rate": 1.0,
   "floor": 0.85,
-  "elapsed_seconds": 3.002,
+  "elapsed_seconds": 2.884,
   "mutants": [
     {
       "id": "MUT01",
@@ -13,7 +13,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.066
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT02",
@@ -22,7 +22,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.072
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT03",
@@ -31,7 +31,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.077
+      "elapsed_seconds": 0.066
     },
     {
       "id": "MUT04",
@@ -40,7 +40,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.066
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT05",
@@ -49,7 +49,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.072
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT06",
@@ -58,7 +58,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.067
+      "elapsed_seconds": 0.066
     },
     {
       "id": "MUT07",
@@ -67,7 +67,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.071
+      "elapsed_seconds": 0.069
     },
     {
       "id": "MUT08",
@@ -76,7 +76,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.066
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT09",
@@ -85,7 +85,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.068
+      "elapsed_seconds": 0.07
     },
     {
       "id": "MUT10",
@@ -94,7 +94,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.07
+      "elapsed_seconds": 0.068
     },
     {
       "id": "MUT11",
@@ -103,7 +103,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.072
+      "elapsed_seconds": 0.07
     },
     {
       "id": "MUT12",
@@ -112,7 +112,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.071
+      "elapsed_seconds": 0.082
     },
     {
       "id": "MUT13",
@@ -121,7 +121,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 27,
-      "elapsed_seconds": 0.074
+      "elapsed_seconds": 0.078
     },
     {
       "id": "MUT14",
@@ -130,7 +130,7 @@
       "exit_code": 1,
       "failures": 0,
       "errors": 0,
-      "elapsed_seconds": 0.078
+      "elapsed_seconds": 0.076
     },
     {
       "id": "MUT15",
@@ -139,7 +139,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.073
+      "elapsed_seconds": 0.079
     },
     {
       "id": "MUT16",
@@ -157,7 +157,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.076
+      "elapsed_seconds": 0.07
     },
     {
       "id": "MUT18",
@@ -166,7 +166,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.071
+      "elapsed_seconds": 0.08
     },
     {
       "id": "MUT19",
@@ -175,7 +175,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.067
+      "elapsed_seconds": 0.072
     },
     {
       "id": "MUT20",
@@ -184,7 +184,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.071
+      "elapsed_seconds": 0.069
     },
     {
       "id": "MUT21",
@@ -193,7 +193,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.068
+      "elapsed_seconds": 0.077
     },
     {
       "id": "MUT22",
@@ -202,7 +202,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.068
+      "elapsed_seconds": 0.066
     },
     {
       "id": "MUT23",
@@ -211,7 +211,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 0.068
+      "elapsed_seconds": 0.07
     },
     {
       "id": "MUT24",
@@ -220,7 +220,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.081
+      "elapsed_seconds": 0.079
     },
     {
       "id": "MUT25",
@@ -229,7 +229,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.07
+      "elapsed_seconds": 0.068
     },
     {
       "id": "MUT26",
@@ -238,7 +238,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.071
+      "elapsed_seconds": 0.067
     },
     {
       "id": "MUT27",
@@ -247,7 +247,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.069
+      "elapsed_seconds": 0.074
     },
     {
       "id": "MUT28",
@@ -256,7 +256,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.069
+      "elapsed_seconds": 0.068
     },
     {
       "id": "MUT29",
@@ -265,7 +265,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.074
+      "elapsed_seconds": 0.068
     },
     {
       "id": "MUT30",
@@ -274,7 +274,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.07
+      "elapsed_seconds": 0.079
     },
     {
       "id": "MUT31",
@@ -283,7 +283,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 1,
-      "elapsed_seconds": 0.067
+      "elapsed_seconds": 0.071
     },
     {
       "id": "MUT32",
@@ -292,7 +292,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.069
+      "elapsed_seconds": 0.068
     },
     {
       "id": "MUT33",
@@ -301,7 +301,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 0.068
+      "elapsed_seconds": 0.069
     },
     {
       "id": "MUT34",
@@ -319,7 +319,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.066
+      "elapsed_seconds": 0.067
     }
   ]
 }

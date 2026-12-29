@@ -1,47 +1,80 @@
-"""Rebuild verification/SHA256SUMS over every tracked package file."""
+"""Rebuild or verify verification/SHA256SUMS over every package file.
+
+Pure standard library: no version-control binary is needed, so this
+runs inside the minimal Python verification image as well as in a
+plain checkout. Run with --check to verify instead of rewriting.
+"""
 
 import hashlib
 import pathlib
-import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST_REL = "verification/SHA256SUMS"
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv"}
 
 
 def package_files():
-    if (ROOT / ".git").is_dir():
-        result = subprocess.run(
-            ["git", "ls-files", "-z", "--cached", "--others",
-             "--exclude-standard"],
-            cwd=ROOT, capture_output=True)
-        if result.returncode == 0:
-            rels = sorted(p.decode("utf-8", errors="replace")
-                          for p in result.stdout.split(b"\x00") if p)
-            return [rel for rel in rels
-                    if rel != MANIFEST_REL and (ROOT / rel).is_file()]
     rels = []
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file():
             continue
-        rel = path.relative_to(ROOT).as_posix()
-        if rel == MANIFEST_REL or rel.startswith(".git/"):
+        if SKIP_DIRS.intersection(path.relative_to(ROOT).parts):
             continue
-        if "__pycache__" in path.parts or path.suffix == ".pyc":
+        if path.suffix == ".pyc":
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if rel == MANIFEST_REL:
             continue
         rels.append(rel)
     return rels
 
 
+def _digest(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
 def rebuild():
-    entries = []
-    for rel in package_files():
-        digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-        entries.append("%s  %s" % (digest, rel))
+    entries = ["%s  %s" % (_digest(rel), rel) for rel in package_files()]
     target = ROOT / MANIFEST_REL
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(entries) + "\n", encoding="utf-8")
     return len(entries)
 
 
+def verify():
+    """Return (ok_count, problems) for the recorded manifest."""
+    manifest = ROOT / MANIFEST_REL
+    if not manifest.is_file():
+        return 0, ["missing %s" % MANIFEST_REL]
+    ok = 0
+    problems = []
+    seen = set()
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, sep, rel = line.partition("  ")
+        if not sep or not rel:
+            problems.append("malformed manifest line: %r" % line[:80])
+            continue
+        seen.add(rel)
+        if not (ROOT / rel).is_file():
+            problems.append("manifest lists missing file: %s" % rel)
+        elif _digest(rel) != digest:
+            problems.append("checksum mismatch: %s" % rel)
+        else:
+            ok += 1
+    for rel in package_files():
+        if rel not in seen:
+            problems.append("file not covered by manifest: %s" % rel)
+    return ok, problems
+
+
 if __name__ == "__main__":
+    if "--check" in sys.argv[1:]:
+        ok_count, manifest_problems = verify()
+        for problem in manifest_problems:
+            print("FAIL: " + problem)
+        print("sha256 manifest: %d files OK" % ok_count)
+        raise SystemExit(1 if manifest_problems else 0)
     print("manifest entries: %d" % rebuild())

@@ -1,10 +1,12 @@
 """Shared helpers for oracle contrast runs in isolated copies."""
 
+import importlib.util
 import os
 import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -20,17 +22,17 @@ def fresh_copy():
 
 
 def apply_patch(repo, patch_rel):
-    patch = repo / patch_rel
-    result = subprocess.run(
-        ["git", "apply", str(patch)], cwd=repo,
-        capture_output=True, text=True, timeout=60)
-    if result.returncode != 0:
-        result = subprocess.run(
-            ["patch", "-p1", "-i", str(patch)], cwd=repo,
-            capture_output=True, text=True, timeout=60)
-    if result.returncode != 0:
-        raise RuntimeError("patch %s failed: %s" % (patch_rel, result.stderr[:400]))
-    return result
+    # Pure standard library patch application: the verification image
+    # has no version-control or patching binaries, so load the bundled
+    # applier from the copied tree and apply in-process.
+    applier_path = repo / "solution" / "apply_patch.py"
+    spec = importlib.util.spec_from_file_location("apply_patch", applier_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        return module.apply_patch(repo, patch_rel)
+    except Exception as exc:
+        raise RuntimeError("patch %s failed: %s" % (patch_rel, exc))
 
 
 def run_tests(repo):
@@ -39,7 +41,7 @@ def run_tests(repo):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     started = time.monotonic()
     result = subprocess.run(
-        ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"],
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
         cwd=repo, env=env, capture_output=True, text=True, timeout=300)
     elapsed = round(time.monotonic() - started, 3)
     output = result.stdout + result.stderr

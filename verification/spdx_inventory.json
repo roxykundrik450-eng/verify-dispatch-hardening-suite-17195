@@ -8,6 +8,7 @@
     "dispatch_hardening",
     "harness",
     "hashlib",
+    "importlib",
     "json",
     "make_manifest",
     "model_trial",
