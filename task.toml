@@ -1,0 +1,22 @@
+name = "verify-dispatch-hardening-suite"
+version = "1.0.0"
+description = "Harden a synthetic logistics dispatch service: role checks, hashed sessions, signed assignments, masked exports, audit chain, legal hold purge, login rate limiting."
+category = "security-hardening"
+difficulty = "hard"
+license = "MIT"
+instruction = "instruction.md"
+
+[environment]
+dockerfile = "Dockerfile"
+compose_file = "docker-compose.yml"
+base_image = "python:3.12.8-slim-bookworm"
+cpus = 2
+memory_mb = 4096
+network = "none-at-runtime"
+
+[verifier]
+command = "python3 -m unittest discover -s tests -v"
+timeout_seconds = 900
+
+[agent]
+timeout_seconds = 14400
