@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "problems": [],
+  "base_image": "python:3.12.8-slim-bookworm",
+  "solve_isolated_from": [
+    "/tests",
+    "/solution",
+    "/checkpoints",
+    "/verification"
+  ],
+  "package_installs_at_build": false,
+  "network_at_runtime": "none",
+  "docker_cli_present_locally": false,
+  "docker_build_run_locally": false,
+  "note": "No Docker daemon in the authoring sandbox; definition checked statically. Standard library only runtime means the build needs no downloads beyond the pinned base."
+}

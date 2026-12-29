@@ -1,0 +1,6 @@
+Negative controls: partial fixes must be rejected
+
+NC1 roles guarded only on new routes rejected=True ran=37 failures=1 errors=0 exit_code=1
+NC2 masking that drops reconciliation totals rejected=True ran=37 failures=2 errors=0 exit_code=1
+NC3 purge that ignores legal hold rejected=True ran=37 failures=2 errors=0 exit_code=1
+NC4 claimed role trusted and address left unmasked rejected=True ran=37 failures=3 errors=0 exit_code=1

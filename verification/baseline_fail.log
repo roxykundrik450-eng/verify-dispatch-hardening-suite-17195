@@ -1,0 +1,197 @@
+Untouched starter against behavior suite (must fail)
+ran=37 failures=19 errors=0 exit_code=1 elapsed_seconds=0.074
+
+test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
+test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
+test_source_does_not_reference_grading_artifacts (test_anti_cheat.AntiCheatTest.test_source_does_not_reference_grading_artifacts) ... ok
+test_source_has_no_network_or_process_imports (test_anti_cheat.AntiCheatTest.test_source_has_no_network_or_process_imports) ... ok
+test_chain_verifies_and_records_actions (test_dispatch_hardening.AuditChainTest.test_chain_verifies_and_records_actions) ... ok
+test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_deleted_entry_breaks_chain) ... FAIL
+test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain) ... FAIL
+test_edited_prev_hash_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_prev_hash_breaks_chain) ... FAIL
+test_entries_link_to_previous_hash (test_dispatch_hardening.AuditChainTest.test_entries_link_to_previous_hash) ... ok
+test_export_masks_contact_fields (test_dispatch_hardening.ExportMaskingTest.test_export_masks_contact_fields) ... FAIL
+test_export_totals_and_operational_columns_exact (test_dispatch_hardening.ExportMaskingTest.test_export_totals_and_operational_columns_exact) ... ok
+test_legacy_export_masks_too (test_dispatch_hardening.ExportMaskingTest.test_legacy_export_masks_too) ... FAIL
+test_dispatcher_assigns_and_driver_reads_own (test_dispatch_hardening.HappyPathTest.test_dispatcher_assigns_and_driver_reads_own) ... ok
+test_duplicate_and_unknown_records_rejected (test_dispatch_hardening.HappyPathTest.test_duplicate_and_unknown_records_rejected) ... ok
+test_fixtures_are_deterministic (test_dispatch_hardening.HappyPathTest.test_fixtures_are_deterministic) ... ok
+test_purge_at_expiry_instant (test_dispatch_hardening.RetentionPurgeTest.test_purge_at_expiry_instant) ... ok
+test_purge_keeps_totals_and_is_idempotent (test_dispatch_hardening.RetentionPurgeTest.test_purge_keeps_totals_and_is_idempotent) ... FAIL
+test_purge_removes_expired_fields_and_skips_legal_hold (test_dispatch_hardening.RetentionPurgeTest.test_purge_removes_expired_fields_and_skips_legal_hold) ... FAIL
+test_auditor_reads_audit_and_export_but_cannot_mutate (test_dispatch_hardening.RoleCheckTest.test_auditor_reads_audit_and_export_but_cannot_mutate) ... ok
+test_claimed_role_never_widens_access (test_dispatch_hardening.RoleCheckTest.test_claimed_role_never_widens_access) ... FAIL
+test_driver_cannot_create_assign_update_or_purge (test_dispatch_hardening.RoleCheckTest.test_driver_cannot_create_assign_update_or_purge) ... ok
+test_driver_cannot_export_or_read_audit (test_dispatch_hardening.RoleCheckTest.test_driver_cannot_export_or_read_audit) ... ok
+test_driver_reads_only_own_assignments (test_dispatch_hardening.RoleCheckTest.test_driver_reads_only_own_assignments) ... FAIL
+test_legacy_routes_enforce_same_roles (test_dispatch_hardening.RoleCheckTest.test_legacy_routes_enforce_same_roles) ... FAIL
+test_unknown_token_rejected_everywhere (test_dispatch_hardening.RoleCheckTest.test_unknown_token_rejected_everywhere) ... FAIL
+test_five_failures_lock_account_for_fifteen_minutes (test_dispatch_hardening.SessionAndLoginTest.test_five_failures_lock_account_for_fifteen_minutes) ... FAIL
+test_lockout_is_per_account (test_dispatch_hardening.SessionAndLoginTest.test_lockout_is_per_account) ... ok
+test_logout_invalidates_token (test_dispatch_hardening.SessionAndLoginTest.test_logout_invalidates_token) ... ok
+test_raw_token_and_password_not_in_storage (test_dispatch_hardening.SessionAndLoginTest.test_raw_token_and_password_not_in_storage) ... FAIL
+test_session_expires_after_eight_hours (test_dispatch_hardening.SessionAndLoginTest.test_session_expires_after_eight_hours) ... FAIL
+test_successful_login_clears_failure_count (test_dispatch_hardening.SessionAndLoginTest.test_successful_login_clears_failure_count) ... ok
+test_wrong_password_rejected (test_dispatch_hardening.SessionAndLoginTest.test_wrong_password_rejected) ... ok
+test_assignment_expires_at_expiry_instant (test_dispatch_hardening.SignedAssignmentTest.test_assignment_expires_at_expiry_instant) ... FAIL
+test_other_signing_key_cannot_verify (test_dispatch_hardening.SignedAssignmentTest.test_other_signing_key_cannot_verify) ... FAIL
+test_tampered_driver_or_shipment_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_driver_or_shipment_fails) ... FAIL
+test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_expiry_or_signature_fails) ... FAIL
+test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies) ... FAIL
+
+======================================================================
+FAIL: test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_deleted_entry_breaks_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 345, in test_deleted_entry_breaks_chain
+    self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 337, in test_edited_action_breaks_chain
+    self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_edited_prev_hash_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_prev_hash_breaks_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 341, in test_edited_prev_hash_breaks_chain
+    self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_export_masks_contact_fields (test_dispatch_hardening.ExportMaskingTest.test_export_masks_contact_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 289, in test_export_masks_contact_fields
+    self.assertNotIn(PHONE, blob)
+AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_id': 'SHP-1', 'driver_id': 'drv-a', 'status': 'assigned', 'weight_kg': 12.5, 'price_cents': 7300, 'phone': '+1-555-0100-4242', 'address': '44 Depot Row, Example City'}, {'shipment_id': 'SHP-2', 'driver_id': None, 'status': 'created', 'weight_kg': 0.25, 'price_cents': 199, 'phone': '+1-555-0100-9876', 'address': '9 Quarry Road, Example City'}], 'totals': {'count': 2, 'total_weight_kg': 12.75, 'total_price_cents': 7499}}"
+
+======================================================================
+FAIL: test_legacy_export_masks_too (test_dispatch_hardening.ExportMaskingTest.test_legacy_export_masks_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 310, in test_legacy_export_masks_too
+    self.assertNotIn(PHONE, repr(manifest))
+AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_id': 'SHP-1', 'driver_id': 'drv-a', 'status': 'assigned', 'weight_kg': 12.5, 'price_cents': 7300, 'phone': '+1-555-0100-4242', 'address': '44 Depot Row, Example City'}, {'shipment_id': 'SHP-2', 'driver_id': None, 'status': 'created', 'weight_kg': 0.25, 'price_cents': 199, 'phone': '+1-555-0100-9876', 'address': '9 Quarry Road, Example City'}], 'totals': {'count': 2, 'total_weight_kg': 12.75, 'total_price_cents': 7499}}"
+
+======================================================================
+FAIL: test_purge_keeps_totals_and_is_idempotent (test_dispatch_hardening.RetentionPurgeTest.test_purge_keeps_totals_and_is_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 378, in test_purge_keeps_totals_and_is_idempotent
+    self.assertEqual(second["skipped_legal_hold"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_purge_removes_expired_fields_and_skips_legal_hold (test_dispatch_hardening.RetentionPurgeTest.test_purge_removes_expired_fields_and_skips_legal_hold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 360, in test_purge_removes_expired_fields_and_skips_legal_hold
+    self.assertEqual(result["purged"], 1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_claimed_role_never_widens_access (test_dispatch_hardening.RoleCheckTest.test_claimed_role_never_widens_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 135, in test_claimed_role_never_widens_access
+    with self.assertRaises(AuthError):
+AssertionError: AuthError not raised
+
+======================================================================
+FAIL: test_driver_reads_only_own_assignments (test_dispatch_hardening.RoleCheckTest.test_driver_reads_only_own_assignments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 115, in test_driver_reads_only_own_assignments
+    with self.assertRaises(AuthError):
+AssertionError: AuthError not raised
+
+======================================================================
+FAIL: test_legacy_routes_enforce_same_roles (test_dispatch_hardening.RoleCheckTest.test_legacy_routes_enforce_same_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 166, in test_legacy_routes_enforce_same_roles
+    with self.assertRaises(AuthError):
+AssertionError: AuthError not raised
+
+======================================================================
+FAIL: test_unknown_token_rejected_everywhere (test_dispatch_hardening.RoleCheckTest.test_unknown_token_rejected_everywhere)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 154, in test_unknown_token_rejected_everywhere
+    with self.assertRaises(AuthError):
+AssertionError: AuthError not raised
+
+======================================================================
+FAIL: test_five_failures_lock_account_for_fifteen_minutes (test_dispatch_hardening.SessionAndLoginTest.test_five_failures_lock_account_for_fifteen_minutes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 214, in test_five_failures_lock_account_for_fifteen_minutes
+    with self.assertRaises(RateLimitedError):
+AssertionError: RateLimitedError not raised
+
+======================================================================
+FAIL: test_raw_token_and_password_not_in_storage (test_dispatch_hardening.SessionAndLoginTest.test_raw_token_and_password_not_in_storage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 178, in test_raw_token_and_password_not_in_storage
+    self.assertNotIn(tok["disp"], snapshot)
+AssertionError: '1e2a5f782cd2cd27140ca1f4cb42544a5d9cd6ed6f1a2b7a' unexpectedly found in "{'session_keys': ['1e2a5f782cd2cd27140ca1f4cb42544a5d9cd6ed6f1a2b7a', '470877d547dcfb8261ffd1c48f232ec256c7c1fd44598e6d', '547293b290e6b9056fba159b63e618ff11686d2a8646cc9e', '7527e4e4a5d7600509f24cb5c67f11e485dd4ef52b1ee59f'], 'users': [{'user_id': 'disp', 'role': 'dispatcher', 'password': 'disp-password'}, {'user_id': 'drv-a', 'role': 'driver', 'password': 'driver-a-password'}, {'user_id': 'drv-b', 'role': 'driver', 'password': 'driver-b-password'}, {'user_id': 'aud', 'role': 'auditor', 'password': 'auditor-password'}], 'audit': []}"
+
+======================================================================
+FAIL: test_session_expires_after_eight_hours (test_dispatch_hardening.SessionAndLoginTest.test_session_expires_after_eight_hours)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 199, in test_session_expires_after_eight_hours
+    with self.assertRaises(AuthError):
+AssertionError: AuthError not raised
+
+======================================================================
+FAIL: test_assignment_expires_at_expiry_instant (test_dispatch_hardening.SignedAssignmentTest.test_assignment_expires_at_expiry_instant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 269, in test_assignment_expires_at_expiry_instant
+    self.assertFalse(self.svc.verify_assignment(self.assignment))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_other_signing_key_cannot_verify (test_dispatch_hardening.SignedAssignmentTest.test_other_signing_key_cannot_verify)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 273, in test_other_signing_key_cannot_verify
+    self.assertFalse(other.verify_assignment(self.assignment))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_tampered_driver_or_shipment_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_driver_or_shipment_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 255, in test_tampered_driver_or_shipment_fails
+    self.assertFalse(self.svc.verify_assignment(forged))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_expiry_or_signature_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 261, in test_tampered_expiry_or_signature_fails
+    self.assertFalse(self.svc.verify_assignment(forged))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dispatch-hardening-kn3jv75w/repo/tests/test_dispatch_hardening.py", line 251, in test_valid_assignment_verifies
+    self.assertNotEqual(self.assignment["signature"], "unsigned")
+AssertionError: 'unsigned' == 'unsigned'
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.004s
+
+FAILED (failures=19)

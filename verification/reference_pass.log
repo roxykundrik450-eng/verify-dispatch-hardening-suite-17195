@@ -1,0 +1,45 @@
+Reference patch against behavior suite (must pass)
+ran=37 failures=0 errors=0 exit_code=0 elapsed_seconds=0.072
+
+test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
+test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
+test_source_does_not_reference_grading_artifacts (test_anti_cheat.AntiCheatTest.test_source_does_not_reference_grading_artifacts) ... ok
+test_source_has_no_network_or_process_imports (test_anti_cheat.AntiCheatTest.test_source_has_no_network_or_process_imports) ... ok
+test_chain_verifies_and_records_actions (test_dispatch_hardening.AuditChainTest.test_chain_verifies_and_records_actions) ... ok
+test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_deleted_entry_breaks_chain) ... ok
+test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain) ... ok
+test_edited_prev_hash_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_prev_hash_breaks_chain) ... ok
+test_entries_link_to_previous_hash (test_dispatch_hardening.AuditChainTest.test_entries_link_to_previous_hash) ... ok
+test_export_masks_contact_fields (test_dispatch_hardening.ExportMaskingTest.test_export_masks_contact_fields) ... ok
+test_export_totals_and_operational_columns_exact (test_dispatch_hardening.ExportMaskingTest.test_export_totals_and_operational_columns_exact) ... ok
+test_legacy_export_masks_too (test_dispatch_hardening.ExportMaskingTest.test_legacy_export_masks_too) ... ok
+test_dispatcher_assigns_and_driver_reads_own (test_dispatch_hardening.HappyPathTest.test_dispatcher_assigns_and_driver_reads_own) ... ok
+test_duplicate_and_unknown_records_rejected (test_dispatch_hardening.HappyPathTest.test_duplicate_and_unknown_records_rejected) ... ok
+test_fixtures_are_deterministic (test_dispatch_hardening.HappyPathTest.test_fixtures_are_deterministic) ... ok
+test_purge_at_expiry_instant (test_dispatch_hardening.RetentionPurgeTest.test_purge_at_expiry_instant) ... ok
+test_purge_keeps_totals_and_is_idempotent (test_dispatch_hardening.RetentionPurgeTest.test_purge_keeps_totals_and_is_idempotent) ... ok
+test_purge_removes_expired_fields_and_skips_legal_hold (test_dispatch_hardening.RetentionPurgeTest.test_purge_removes_expired_fields_and_skips_legal_hold) ... ok
+test_auditor_reads_audit_and_export_but_cannot_mutate (test_dispatch_hardening.RoleCheckTest.test_auditor_reads_audit_and_export_but_cannot_mutate) ... ok
+test_claimed_role_never_widens_access (test_dispatch_hardening.RoleCheckTest.test_claimed_role_never_widens_access) ... ok
+test_driver_cannot_create_assign_update_or_purge (test_dispatch_hardening.RoleCheckTest.test_driver_cannot_create_assign_update_or_purge) ... ok
+test_driver_cannot_export_or_read_audit (test_dispatch_hardening.RoleCheckTest.test_driver_cannot_export_or_read_audit) ... ok
+test_driver_reads_only_own_assignments (test_dispatch_hardening.RoleCheckTest.test_driver_reads_only_own_assignments) ... ok
+test_legacy_routes_enforce_same_roles (test_dispatch_hardening.RoleCheckTest.test_legacy_routes_enforce_same_roles) ... ok
+test_unknown_token_rejected_everywhere (test_dispatch_hardening.RoleCheckTest.test_unknown_token_rejected_everywhere) ... ok
+test_five_failures_lock_account_for_fifteen_minutes (test_dispatch_hardening.SessionAndLoginTest.test_five_failures_lock_account_for_fifteen_minutes) ... ok
+test_lockout_is_per_account (test_dispatch_hardening.SessionAndLoginTest.test_lockout_is_per_account) ... ok
+test_logout_invalidates_token (test_dispatch_hardening.SessionAndLoginTest.test_logout_invalidates_token) ... ok
+test_raw_token_and_password_not_in_storage (test_dispatch_hardening.SessionAndLoginTest.test_raw_token_and_password_not_in_storage) ... ok
+test_session_expires_after_eight_hours (test_dispatch_hardening.SessionAndLoginTest.test_session_expires_after_eight_hours) ... ok
+test_successful_login_clears_failure_count (test_dispatch_hardening.SessionAndLoginTest.test_successful_login_clears_failure_count) ... ok
+test_wrong_password_rejected (test_dispatch_hardening.SessionAndLoginTest.test_wrong_password_rejected) ... ok
+test_assignment_expires_at_expiry_instant (test_dispatch_hardening.SignedAssignmentTest.test_assignment_expires_at_expiry_instant) ... ok
+test_other_signing_key_cannot_verify (test_dispatch_hardening.SignedAssignmentTest.test_other_signing_key_cannot_verify) ... ok
+test_tampered_driver_or_shipment_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_driver_or_shipment_fails) ... ok
+test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_expiry_or_signature_fails) ... ok
+test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.005s
+
+OK

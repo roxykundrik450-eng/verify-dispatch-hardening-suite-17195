@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "problems": [],
+  "milestones": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "checkpoints": [
+    {
+      "milestone_id": "M1",
+      "checkpoint": "checkpoints/m1",
+      "files": [
+        "environment/fixtures/dispatch_seed.json",
+        "src/dispatch_hardening/service.py",
+        "instruction.md"
+      ],
+      "behaviors": [
+        "seeded fixtures regenerate deterministically",
+        "starter happy path assigns and exports"
+      ],
+      "replayed": true
+    },
+    {
+      "milestone_id": "M2",
+      "checkpoint": "checkpoints/m2",
+      "files": [
+        "solution/reference.patch",
+        "tests/test_dispatch_hardening.py"
+      ],
+      "behaviors": [
+        "claimed role never widens access",
+        "raw token absent from storage snapshot",
+        "tampered assignment fails verification",
+        "fifth failed login locks the account"
+      ],
+      "replayed": true
+    },
+    {
+      "milestone_id": "M3",
+      "checkpoint": "checkpoints/m3",
+      "files": [
+        "solution/alt_impl.patch",
+        "verification/run_neg_controls.py"
+      ],
+      "behaviors": [
+        "export masks contact fields with exact totals",
+        "audit tampering is detected",
+        "purge skips legal hold records",
+        "partial fixes are rejected"
+      ],
+      "replayed": true
+    },
+    {
+      "milestone_id": "M4",
+      "checkpoint": "checkpoints/m4",
+      "files": [
+        "verification/mutation_report.json",
+        "verification/model_trial_report.md",
+        "verification/anti_cheat_audit.md",
+        "verification/SHA256SUMS"
+      ],
+      "behaviors": [
+        "mutation kill rate at or above floor",
+        "trial and anti-cheat records present",
+        "checksum manifest verifies"
+      ],
+      "replayed": true
+    }
+  ],
+  "trace_entries": 4
+}

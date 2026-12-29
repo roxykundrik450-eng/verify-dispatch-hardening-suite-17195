@@ -1,0 +1,325 @@
+{
+  "total": 35,
+  "killed": 35,
+  "survived": 0,
+  "kill_rate": 1.0,
+  "floor": 0.85,
+  "elapsed_seconds": 3.002,
+  "mutants": [
+    {
+      "id": "MUT01",
+      "description": "driver may create shipments",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.066
+    },
+    {
+      "id": "MUT02",
+      "description": "auditor may assign drivers",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.072
+    },
+    {
+      "id": "MUT03",
+      "description": "driver may use legacy assign",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.077
+    },
+    {
+      "id": "MUT04",
+      "description": "driver may export manifest",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.066
+    },
+    {
+      "id": "MUT05",
+      "description": "driver may use legacy export",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.072
+    },
+    {
+      "id": "MUT06",
+      "description": "driver may read audit log",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.067
+    },
+    {
+      "id": "MUT07",
+      "description": "auditor may purge records",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "MUT08",
+      "description": "driver may update status",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.066
+    },
+    {
+      "id": "MUT09",
+      "description": "auditor may read shipments",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT10",
+      "description": "login failure limit raised to 50",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.07
+    },
+    {
+      "id": "MUT11",
+      "description": "login lock duration zeroed",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.072
+    },
+    {
+      "id": "MUT12",
+      "description": "session lifetime stretched",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "MUT13",
+      "description": "raw session token stored",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 27,
+      "elapsed_seconds": 0.074
+    },
+    {
+      "id": "MUT14",
+      "description": "raw password stored",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_seconds": 0.078
+    },
+    {
+      "id": "MUT15",
+      "description": "claimed role trusted",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.073
+    },
+    {
+      "id": "MUT16",
+      "description": "driver reads any shipment",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT17",
+      "description": "driver lists other drivers",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.076
+    },
+    {
+      "id": "MUT18",
+      "description": "assignment signature constant",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 3,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "MUT19",
+      "description": "assignment expiry ignored",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.067
+    },
+    {
+      "id": "MUT20",
+      "description": "assignment signature always accepted",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 3,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "MUT21",
+      "description": "phone mask removed",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT22",
+      "description": "address mask removed",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT23",
+      "description": "export count inflated",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 4,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT24",
+      "description": "export weight total zeroed",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.081
+    },
+    {
+      "id": "MUT25",
+      "description": "export price total zeroed",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.07
+    },
+    {
+      "id": "MUT26",
+      "description": "purge ignores legal hold",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "MUT27",
+      "description": "purge removes unexpired fields",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.069
+    },
+    {
+      "id": "MUT28",
+      "description": "purge keeps address field",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.069
+    },
+    {
+      "id": "MUT29",
+      "description": "audit entries not linked",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.074
+    },
+    {
+      "id": "MUT30",
+      "description": "audit hash never compared",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.07
+    },
+    {
+      "id": "MUT31",
+      "description": "assign writes no audit record",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 1,
+      "elapsed_seconds": 0.067
+    },
+    {
+      "id": "MUT32",
+      "description": "logout does not revoke",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.069
+    },
+    {
+      "id": "MUT33",
+      "description": "wrong password accepted",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 4,
+      "errors": 0,
+      "elapsed_seconds": 0.068
+    },
+    {
+      "id": "MUT34",
+      "description": "success keeps failure count",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_seconds": 0.066
+    },
+    {
+      "id": "MUT35",
+      "description": "export row phone unmasked",
+      "killed": true,
+      "exit_code": 1,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.066
+    }
+  ]
+}

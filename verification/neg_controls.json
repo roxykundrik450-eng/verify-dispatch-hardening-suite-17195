@@ -1,0 +1,46 @@
+{
+  "controls": [
+    {
+      "id": "NC1",
+      "name": "roles guarded only on new routes",
+      "rejected": true,
+      "exit_code": 1,
+      "ran": 37,
+      "failures": 1,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "NC2",
+      "name": "masking that drops reconciliation totals",
+      "rejected": true,
+      "exit_code": 1,
+      "ran": 37,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.071
+    },
+    {
+      "id": "NC3",
+      "name": "purge that ignores legal hold",
+      "rejected": true,
+      "exit_code": 1,
+      "ran": 37,
+      "failures": 2,
+      "errors": 0,
+      "elapsed_seconds": 0.075
+    },
+    {
+      "id": "NC4",
+      "name": "claimed role trusted and address left unmasked",
+      "rejected": true,
+      "exit_code": 1,
+      "ran": 37,
+      "failures": 3,
+      "errors": 0,
+      "elapsed_seconds": 0.074
+    }
+  ],
+  "rejected": 4,
+  "total": 4
+}
