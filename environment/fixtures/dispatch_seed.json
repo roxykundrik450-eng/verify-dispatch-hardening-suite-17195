@@ -1,0 +1,115 @@
+{
+  "seed": 17195,
+  "generated_by": "dispatch_hardening.fixtures.synthetic_shipments",
+  "digest": "09a6a6c947960c2d43939174add3e10bfacde5a38edddebeb888847cf3090780",
+  "shipments": [
+    {
+      "shipment_id": "SHP-001",
+      "phone": "+1-555-0100-1000",
+      "address": "10 Depot Row, Example City",
+      "weight_kg": 30.426,
+      "price_cents": 1137,
+      "legal_hold": true,
+      "personal_expires_at": 1699654400
+    },
+    {
+      "shipment_id": "SHP-002",
+      "phone": "+1-555-0101-1037",
+      "address": "13 Harbor Lane, Example City",
+      "weight_kg": 22.149,
+      "price_cents": 1593,
+      "legal_hold": false,
+      "personal_expires_at": 1699740800
+    },
+    {
+      "shipment_id": "SHP-003",
+      "phone": "+1-555-0102-1074",
+      "address": "16 Quarry Road, Example City",
+      "weight_kg": 30.726,
+      "price_cents": 19891,
+      "legal_hold": false,
+      "personal_expires_at": 1699827200
+    },
+    {
+      "shipment_id": "SHP-004",
+      "phone": "+1-555-0103-1111",
+      "address": "19 Signal Street, Example City",
+      "weight_kg": 3.283,
+      "price_cents": 2453,
+      "legal_hold": false,
+      "personal_expires_at": 1699913600
+    },
+    {
+      "shipment_id": "SHP-005",
+      "phone": "+1-555-0104-1148",
+      "address": "22 Depot Row, Example City",
+      "weight_kg": 16.724,
+      "price_cents": 8771,
+      "legal_hold": false,
+      "personal_expires_at": 1700000000
+    },
+    {
+      "shipment_id": "SHP-006",
+      "phone": "+1-555-0105-1185",
+      "address": "25 Harbor Lane, Example City",
+      "weight_kg": 8.063,
+      "price_cents": 15288,
+      "legal_hold": true,
+      "personal_expires_at": 1700086400
+    },
+    {
+      "shipment_id": "SHP-007",
+      "phone": "+1-555-0106-1222",
+      "address": "28 Quarry Road, Example City",
+      "weight_kg": 34.323,
+      "price_cents": 1722,
+      "legal_hold": false,
+      "personal_expires_at": 1700172800
+    },
+    {
+      "shipment_id": "SHP-008",
+      "phone": "+1-555-0107-1259",
+      "address": "31 Signal Street, Example City",
+      "weight_kg": 36.957,
+      "price_cents": 14421,
+      "legal_hold": false,
+      "personal_expires_at": 1700259200
+    },
+    {
+      "shipment_id": "SHP-009",
+      "phone": "+1-555-0108-1296",
+      "address": "34 Depot Row, Example City",
+      "weight_kg": 34.55,
+      "price_cents": 12445,
+      "legal_hold": false,
+      "personal_expires_at": 1700345600
+    },
+    {
+      "shipment_id": "SHP-010",
+      "phone": "+1-555-0109-1333",
+      "address": "37 Harbor Lane, Example City",
+      "weight_kg": 29.765,
+      "price_cents": 18121,
+      "legal_hold": false,
+      "personal_expires_at": 1700432000
+    },
+    {
+      "shipment_id": "SHP-011",
+      "phone": "+1-555-0110-1370",
+      "address": "40 Quarry Road, Example City",
+      "weight_kg": 8.601,
+      "price_cents": 5789,
+      "legal_hold": true,
+      "personal_expires_at": 1700518400
+    },
+    {
+      "shipment_id": "SHP-012",
+      "phone": "+1-555-0111-1407",
+      "address": "43 Signal Street, Example City",
+      "weight_kg": 19.855,
+      "price_cents": 2778,
+      "legal_hold": false,
+      "personal_expires_at": 1700604800
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "milestone_id": "M1",
+  "title": "Fixtures, starter service and characterization",
+  "status": "complete",
+  "files": [
+    "environment/fixtures/dispatch_seed.json",
+    "src/dispatch_hardening/service.py",
+    "instruction.md"
+  ],
+  "behaviors": [
+    "seeded fixtures regenerate deterministically",
+    "starter happy path assigns and exports"
+  ],
+  "replay": "python3 verification/check_milestones.py"
+}

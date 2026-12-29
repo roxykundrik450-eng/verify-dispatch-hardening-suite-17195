@@ -1,0 +1,52 @@
+{
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Fixtures, starter service and characterization",
+      "depends_on": [],
+      "checkpoint": "checkpoints/m1",
+      "estimate_hours": 12
+    },
+    {
+      "id": "M2",
+      "title": "Role checks, hashed sessions, signed assignments, rate limiting",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "checkpoints/m2",
+      "estimate_hours": 15
+    },
+    {
+      "id": "M3",
+      "title": "Masked export, audit chain, legal hold purge, negative controls",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "checkpoints/m3",
+      "estimate_hours": 13
+    },
+    {
+      "id": "M4",
+      "title": "Mutation run, model trial, anti-cheat audit, packaging",
+      "depends_on": [
+        "M3"
+      ],
+      "checkpoint": "checkpoints/m4",
+      "estimate_hours": 10
+    }
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+services:
+  solve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: verify-dispatch-hardening-suite:solve
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app/src
+    network_mode: none
+    cpus: 2.0
+    mem_limit: 4g
+    command: ["python3", "-m", "dispatch_hardening"]

@@ -1,0 +1,11 @@
+.git
+__pycache__
+*.pyc
+tests
+solution
+checkpoints
+verification
+milestones
+docs
+examples
+audit

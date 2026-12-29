@@ -1,0 +1,17 @@
+{
+  "milestone_id": "M4",
+  "title": "Mutation run, model trial, anti-cheat audit, packaging",
+  "status": "complete",
+  "files": [
+    "verification/mutation_report.json",
+    "verification/model_trial_report.md",
+    "verification/anti_cheat_audit.md",
+    "verification/SHA256SUMS"
+  ],
+  "behaviors": [
+    "mutation kill rate at or above floor",
+    "trial and anti-cheat records present",
+    "checksum manifest verifies"
+  ],
+  "replay": "python3 verification/check_milestones.py"
+}
