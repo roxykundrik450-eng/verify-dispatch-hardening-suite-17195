@@ -4,6 +4,9 @@
     "ast",
     "check_container",
     "check_milestones",
+    "check_package",
+    "collections",
+    "dataclasses",
     "datetime",
     "dispatch_hardening",
     "harness",
@@ -11,6 +14,7 @@
     "importlib",
     "json",
     "make_manifest",
+    "math",
     "model_trial",
     "os",
     "pathlib",
@@ -40,6 +44,16 @@
       "name": "python base image",
       "version": "3.12.8-slim-bookworm",
       "spdx": "PSF-2.0"
+    },
+    {
+      "name": "postgres image",
+      "version": "16-alpine",
+      "spdx": "PostgreSQL"
+    },
+    {
+      "name": "redis image",
+      "version": "7.2-alpine",
+      "spdx": "BSD-3-Clause"
     },
     {
       "name": "this package",

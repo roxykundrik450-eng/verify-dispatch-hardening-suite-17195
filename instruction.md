@@ -7,7 +7,13 @@ exports manifests, but it trusts its callers. Roles can be claimed instead
 of proven, session tokens and passwords are stored exactly as presented,
 exports carry raw phone numbers and street addresses, audit rows can be
 edited without detection, and the retention purge ignores legal hold
-flags. Harden the service in place. Keep every public method signature on
+flags. Harden the service in place. The package is split by desk
+concern, with modules for models, errors, config, clock, sessions, role
+checks, login rate limiting, assignment signing, manifest export,
+contact presentation, the audit chain, retention, route planning,
+legacy routes, repository shapes, cache shapes, the service itself,
+the CLI and the seeded fixtures, so each repair can land in the module
+that owns the behavior. Keep every public method signature on
 `DispatchService` unchanged, keep the virtual clock (`now` and
 `advance_time`), and use only the Python standard library.
 

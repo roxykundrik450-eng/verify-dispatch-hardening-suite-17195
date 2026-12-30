@@ -1,126 +1,131 @@
-"""Logistics dispatch service, starter version.
+"""Logistics dispatch service for one depot desk.
 
-The routing, shipment records and manifest export work, but the security
-posture is the thing under repair: caller supplied roles are trusted,
-session tokens and passwords sit in storage exactly as presented, contact
-fields leave in exports untouched, audit rows carry no chain, and the
-retention purge pays no attention to legal hold flags. The task is to
-harden every route without changing the public method signatures.
+The service coordinates the board: staff sign in, dispatchers intake
+shipments and assign drivers, drivers read their rounds, auditors
+read the day book and the manifest, and the retention run clears aged
+contact fields. Each concern lives in its own module; this class is
+the wiring that keeps the public method signatures stable.
 """
 
-import hashlib
-import secrets
+from . import legacy_endpoints
+from .assignment_signer import AssignmentSigner
+from .audit_chain import AuditChain
+from .auth_rbac import (
+    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, READ_ROLES,
+    UPDATE_ROLES, can_list_driver, can_read_shipment, require_role,
+    visible_driver_filter,
+)
+from .clock import VirtualClock
+from .config import default_config
+from .errors import AuthError, RateLimitedError, ValidationError
+from .manifest_exporter import build_manifest
+from .models import ROLES, STATUSES, ShipmentRecord, UserRecord
+from .pg_repository import InMemoryRepository
+from .rate_limiter import LoginRateLimiter
+from .redis_cache import DeskCache, manifest_key
+from .retention_policy import purge_shipments
+from .session_store import SessionStore, new_token
 
-
-class AuthError(PermissionError):
-    """Raised when a caller is not authenticated or not allowed."""
-
-
-class RateLimitedError(AuthError):
-    """Raised when login attempts are temporarily locked out."""
-
-
-class ValidationError(ValueError):
-    """Raised for malformed records or unknown references."""
-
-
-ROLES = ("dispatcher", "driver", "auditor")
-STATUSES = ("created", "assigned", "in_transit", "delivered", "cancelled")
+__all__ = ["DispatchService", "AuthError", "RateLimitedError",
+           "ValidationError", "ROLES", "STATUSES"]
 
 
 class DispatchService:
     """In memory dispatch service driven by a virtual clock."""
 
-    def __init__(self, signing_key=b"synthetic-signing-key", start_time=1700000000):
+    def __init__(self, signing_key=b"synthetic-signing-key",
+                 start_time=1700000000, config=None):
+        self.config = config or default_config()
+        self.clock = VirtualClock(start_time)
         self.signing_key = signing_key
-        self.now = int(start_time)
-        self.users = {}
-        self.sessions = {}
-        self.shipments = {}
-        self.audit = []
-        self.login_failures = {}
+        self.repository = InMemoryRepository()
+        self.session_store = SessionStore()
+        self.rate_limiter = LoginRateLimiter(self.config)
+        self.signer = AssignmentSigner(signing_key)
+        self.audit_chain = AuditChain()
+        self.cache = DeskCache()
+
+    @property
+    def now(self):
+        return self.clock.now
+
+    @now.setter
+    def now(self, value):
+        self.clock.now = value
+
+    @property
+    def users(self):
+        return self.repository.users
+
+    @property
+    def shipments(self):
+        return self.repository.shipments
+
+    @property
+    def sessions(self):
+        return self.session_store.records
+
+    @property
+    def audit(self):
+        return self.audit_chain.entries
+
+    @property
+    def login_failures(self):
+        return self.rate_limiter.failures
 
     def advance_time(self, seconds):
-        self.now += int(seconds)
-        return self.now
+        """Move the depot clock forward and return the new reading."""
+        return self.clock.advance(seconds)
 
     def register_user(self, user_id, role, password):
-        if role not in ROLES:
-            raise ValidationError("unknown role: %s" % role)
-        if user_id in self.users:
-            raise ValidationError("duplicate user: %s" % user_id)
-        if not password:
-            raise ValidationError("password must not be empty")
-        self.users[user_id] = {
-            "user_id": user_id,
-            "role": role,
-            "password": password,
-        }
-        return {"user_id": user_id, "role": role}
+        """Add one staff account to the desk roster."""
+        record = UserRecord.create(user_id, role, password)
+        if record.user_id in self.users:
+            raise ValidationError("duplicate user: %s" % record.user_id)
+        self.repository.add_user(record.to_dict())
+        return {"user_id": record.user_id, "role": record.role}
 
     def login(self, user_id, password):
+        """Sign one staff account in and return its session token."""
+        if self.rate_limiter.is_locked(user_id, self.now):
+            raise RateLimitedError("account temporarily locked")
         user = self.users.get(user_id)
         if user is None or user["password"] != password:
+            self.rate_limiter.record_failure(user_id, self.now)
             raise AuthError("invalid credentials")
-        token = secrets.token_hex(24)
-        self.sessions[token] = {"user_id": user_id, "issued_at": self.now}
+        self.rate_limiter.clear(user_id)
+        token = new_token()
+        self.session_store.put(token, user_id, self.now)
         return token
 
     def logout(self, token):
-        self.sessions.pop(token, None)
-
-    def _caller(self, token, claimed_role=None):
-        session = self.sessions.get(token)
-        if session is None:
-            if claimed_role in ROLES:
-                return {"user_id": "claimed-caller", "role": claimed_role}
-            raise AuthError("unknown session token")
-        user = self.users[session["user_id"]]
-        if claimed_role in ROLES:
-            return {"user_id": user["user_id"], "role": claimed_role}
-        return user
+        """End one session immediately."""
+        self.session_store.revoke(token)
 
     def _require(self, token, allowed, claimed_role=None):
-        user = self._caller(token, claimed_role)
-        if user["role"] not in allowed:
-            raise AuthError("role %s may not perform this action" % user["role"])
-        return user
+        return require_role(
+            self.users, self.session_store, token, allowed,
+            claimed_role=claimed_role, now=self.now,
+            ttl_seconds=self.config.session_ttl_seconds)
 
     def _audit(self, actor, action, subject):
-        entry = {
-            "seq": len(self.audit) + 1,
-            "at": self.now,
-            "actor": actor,
-            "action": action,
-            "subject": subject,
-            "prev_hash": "0" * 64,
-            "hash": "0" * 64,
-        }
-        self.audit.append(entry)
-        return entry
+        return self.audit_chain.append(actor, action, subject, self.now)
 
-    def create_shipment(self, token, shipment_id, phone, address, weight_kg,
-                        price_cents, legal_hold=False, personal_expires_at=None,
-                        claimed_role=None):
-        user = self._require(token, ("dispatcher",), claimed_role)
+    def create_shipment(self, token, shipment_id, phone, address,
+                        weight_kg, price_cents, legal_hold=False,
+                        personal_expires_at=None, claimed_role=None):
+        """Intake one shipment onto the board."""
+        user = self._require(token, CREATE_ROLES, claimed_role)
         if shipment_id in self.shipments:
             raise ValidationError("duplicate shipment: %s" % shipment_id)
-        if weight_kg < 0 or price_cents < 0:
-            raise ValidationError("weight and price must not be negative")
-        record = {
-            "shipment_id": shipment_id,
-            "phone": phone,
-            "address": address,
-            "weight_kg": float(weight_kg),
-            "price_cents": int(price_cents),
-            "legal_hold": bool(legal_hold),
-            "personal_expires_at": personal_expires_at,
-            "driver_id": None,
-            "status": "created",
-        }
-        self.shipments[shipment_id] = record
+        record = ShipmentRecord.create(
+            shipment_id, phone, address, weight_kg, price_cents,
+            legal_hold=legal_hold,
+            personal_expires_at=personal_expires_at)
+        row = record.to_dict()
+        self.repository.add_shipment(row)
         self._audit(user["user_id"], "create_shipment", shipment_id)
-        return dict(record)
+        return dict(row)
 
     def _assign(self, user, shipment_id, driver_id, ttl_seconds):
         shipment = self.shipments.get(shipment_id)
@@ -132,46 +137,55 @@ class DispatchService:
         shipment["driver_id"] = driver_id
         shipment["status"] = "assigned"
         self._audit(user["user_id"], "assign", shipment_id)
-        return {
-            "shipment_id": shipment_id,
-            "driver_id": driver_id,
-            "issued_at": self.now,
-            "expires_at": self.now + int(ttl_seconds),
-            "signature": "unsigned",
-        }
+        issued_at = self.now
+        expires_at = self.config.assignment_deadline(
+            issued_at, ttl_seconds)
+        return self.signer.issue(shipment_id, driver_id,
+                                 issued_at, expires_at)
 
     def assign(self, token, shipment_id, driver_id, ttl_seconds=3600,
                claimed_role=None):
-        user = self._require(token, ("dispatcher",), claimed_role)
+        """Assign one shipment to a driver and return the slip."""
+        user = self._require(token, ASSIGN_ROLES, claimed_role)
         return self._assign(user, shipment_id, driver_id, ttl_seconds)
 
-    def legacy_assign(self, token, shipment_id, driver_id, ttl_seconds=3600,
-                      claimed_role=None):
-        user = self._require(token, ("dispatcher",), claimed_role)
-        return self._assign(user, shipment_id, driver_id, ttl_seconds)
+    def legacy_assign(self, token, shipment_id, driver_id,
+                      ttl_seconds=3600, claimed_role=None):
+        """Assign through the older partner route."""
+        return legacy_endpoints.legacy_assign(
+            self, token, shipment_id, driver_id,
+            ttl_seconds=ttl_seconds, claimed_role=claimed_role)
 
     def verify_assignment(self, assignment):
-        return True
+        """Check one assignment slip against the board rules."""
+        return self.signer.verify(assignment, self.now)
 
     def get_shipment(self, token, shipment_id, claimed_role=None):
-        self._require(token, ("dispatcher", "driver"), claimed_role)
+        """Open one shipment detail from the board."""
+        user = self._require(token, READ_ROLES, claimed_role)
         shipment = self.shipments.get(shipment_id)
         if shipment is None:
             raise ValidationError("unknown shipment: %s" % shipment_id)
+        if not can_read_shipment(user, shipment):
+            raise AuthError("drivers read only their own assignments")
         return dict(shipment)
 
     def list_assignments(self, token, driver_id=None, claimed_role=None):
-        user = self._require(token, ("dispatcher", "driver"), claimed_role)
+        """List assigned shipments, optionally for one driver."""
+        user = self._require(token, READ_ROLES, claimed_role)
+        if not can_list_driver(user, driver_id):
+            raise AuthError("drivers list only their own assignments")
+        wanted = visible_driver_filter(user, driver_id)
         rows = [dict(s) for s in self.shipments.values()
                 if s["driver_id"] is not None]
-        if driver_id is not None:
-            rows = [r for r in rows if r["driver_id"] == driver_id]
-        elif user["role"] == "driver":
-            rows = [r for r in rows if r["driver_id"] == user["user_id"]]
-        return sorted(rows, key=lambda r: r["shipment_id"])
+        if wanted is not None:
+            rows = [row for row in rows if row["driver_id"] == wanted]
+        return sorted(rows, key=lambda row: row["shipment_id"])
 
-    def update_status(self, token, shipment_id, status, claimed_role=None):
-        user = self._require(token, ("dispatcher",), claimed_role)
+    def update_status(self, token, shipment_id, status,
+                      claimed_role=None):
+        """Move one shipment to a new status on the route card."""
+        user = self._require(token, UPDATE_ROLES, claimed_role)
         if status not in STATUSES:
             raise ValidationError("unknown status: %s" % status)
         shipment = self.shipments.get(shipment_id)
@@ -182,66 +196,45 @@ class DispatchService:
         return dict(shipment)
 
     def _export(self, user):
-        rows = []
-        for shipment in sorted(self.shipments.values(),
-                               key=lambda s: s["shipment_id"]):
-            rows.append({
-                "shipment_id": shipment["shipment_id"],
-                "driver_id": shipment["driver_id"],
-                "status": shipment["status"],
-                "weight_kg": shipment["weight_kg"],
-                "price_cents": shipment["price_cents"],
-                "phone": shipment["phone"],
-                "address": shipment["address"],
-            })
+        manifest = build_manifest(list(self.shipments.values()))
+        self.cache.set(manifest_key(self.config.depot_name),
+                       manifest["totals"], self.now)
         self._audit(user["user_id"], "export_manifest", "manifest")
-        return {
-            "rows": rows,
-            "totals": {
-                "count": len(rows),
-                "total_weight_kg": round(sum(r["weight_kg"] for r in rows), 3),
-                "total_price_cents": sum(r["price_cents"] for r in rows),
-            },
-        }
+        return manifest
 
     def export_manifest(self, token, claimed_role=None):
-        user = self._require(token, ("dispatcher", "auditor"), claimed_role)
+        """Pull the manifest for the finance desk."""
+        user = self._require(token, EXPORT_ROLES, claimed_role)
         return self._export(user)
 
     def legacy_export(self, token, claimed_role=None):
-        user = self._require(token, ("dispatcher", "auditor"), claimed_role)
-        return self._export(user)
+        """Pull the manifest through the older partner route."""
+        return legacy_endpoints.legacy_export(
+            self, token, claimed_role=claimed_role)
 
     def audit_log(self, token, claimed_role=None):
-        self._require(token, ("dispatcher", "auditor"), claimed_role)
-        return [dict(entry) for entry in self.audit]
+        """Read the desk day book."""
+        self._require(token, AUDIT_ROLES, claimed_role)
+        return self.audit_chain.rows()
 
     def verify_audit_chain(self, token=None, claimed_role=None):
+        """Check the day book reads consistently end to end."""
         if token is not None:
-            self._require(token, ("dispatcher", "auditor"), claimed_role)
-        return True
+            self._require(token, AUDIT_ROLES, claimed_role)
+        return self.audit_chain.verify()
 
     def purge_expired(self, token, claimed_role=None):
+        """Run the retention pass over aged contact fields."""
         user = self._require(token, ("dispatcher",), claimed_role)
-        purged = 0
-        kept = 0
-        for shipment in self.shipments.values():
-            expires = shipment["personal_expires_at"]
-            if expires is None or expires > self.now:
-                kept += 1
-                continue
-            if shipment["phone"] is None and shipment["address"] is None:
-                kept += 1
-                continue
-            shipment["phone"] = None
-            shipment["address"] = None
-            purged += 1
+        result = purge_shipments(list(self.shipments.values()), self.now)
+        self.cache.delete(manifest_key(self.config.depot_name))
         self._audit(user["user_id"], "purge_expired", "retention")
-        return {"purged": purged, "skipped_legal_hold": 0, "kept": kept}
+        return result
 
     def storage_snapshot(self):
+        """Return what the desk currently holds, for storage reports."""
         return {
-            "session_keys": sorted(self.sessions.keys()),
+            "session_keys": self.session_store.keys(),
             "users": [dict(u) for u in self.users.values()],
-            "audit": [dict(entry) for entry in self.audit],
+            "audit": self.audit_chain.rows(),
         }

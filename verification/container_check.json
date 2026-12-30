@@ -2,6 +2,16 @@
   "ok": true,
   "problems": [],
   "base_image": "python:3.12.8-slim-bookworm",
+  "services": [
+    "postgres:16-alpine",
+    "redis:7.2-alpine",
+    "solve"
+  ],
+  "sql_init_files": [
+    "001_schema.sql",
+    "002_seed.sql",
+    "003_views.sql"
+  ],
   "solve_isolated_from": [
     "/tests",
     "/solution",
@@ -9,8 +19,8 @@
     "/verification"
   ],
   "package_installs_at_build": false,
-  "network_at_runtime": "none",
+  "network": "internal compose network, no published ports",
   "docker_cli_present_locally": false,
   "docker_build_run_locally": false,
-  "note": "No Docker daemon in the authoring sandbox; definition checked statically. Standard library only runtime means the build needs no downloads beyond the pinned base."
+  "note": "No Docker daemon in the authoring sandbox; definition checked statically. Standard library only runtime means the solve build needs no downloads beyond the pinned base image."
 }

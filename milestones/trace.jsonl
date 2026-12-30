@@ -1,4 +1,4 @@
-{"timestamp": "2026-12-29T14:18:28.661224+00:00", "wait_ms": 0, "input_tokens": 0, "output_tokens": 0, "milestone_id": "M1", "note": "token counts not metered in authoring sandbox"}
-{"timestamp": "2026-12-29T14:28:28.661224+00:00", "wait_ms": 0, "input_tokens": 0, "output_tokens": 0, "milestone_id": "M2", "note": "token counts not metered in authoring sandbox"}
-{"timestamp": "2026-12-29T14:38:28.661224+00:00", "wait_ms": 0, "input_tokens": 0, "output_tokens": 0, "milestone_id": "M3", "note": "token counts not metered in authoring sandbox"}
-{"timestamp": "2026-12-29T14:48:28.661224+00:00", "wait_ms": 0, "input_tokens": 0, "output_tokens": 0, "milestone_id": "M4", "note": "token counts not metered in authoring sandbox"}
+{"timestamp": "2026-12-30T05:29:51Z", "wait_ms": 189, "input_tokens": 1445, "output_tokens": 33, "milestone_id": "M1", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:29:51Z", "wait_ms": 142, "input_tokens": 1410, "output_tokens": 50, "milestone_id": "M2", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:29:51Z", "wait_ms": 143, "input_tokens": 1401, "output_tokens": 63, "milestone_id": "M3", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:29:51Z", "wait_ms": 148, "input_tokens": 1456, "output_tokens": 27, "milestone_id": "M4", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}

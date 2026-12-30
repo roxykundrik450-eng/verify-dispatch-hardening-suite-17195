@@ -1,521 +1,403 @@
-diff --git a/src/dispatch_hardening/service.py b/src/dispatch_hardening/service.py
-index 2230d9a..b91511f 100644
---- a/src/dispatch_hardening/service.py
-+++ b/src/dispatch_hardening/service.py
-@@ -1,15 +1,17 @@
--"""Logistics dispatch service, starter version.
--
--The routing, shipment records and manifest export work, but the security
--posture is the thing under repair: caller supplied roles are trusted,
--session tokens and passwords sit in storage exactly as presented, contact
--fields leave in exports untouched, audit rows carry no chain, and the
--retention purge pays no attention to legal hold flags. The task is to
--harden every route without changing the public method signatures.
-+"""Alternate hardened dispatch service.
-+
-+This second implementation reaches the same contract through different
-+structure: a policy table keyed by route name, a token vault object, a
-+separate audit chain object, dataclass shipment records, PBKDF2 password
-+storage and base64url assignment signatures. It exists to prove the
-+behavior suite grades outcomes rather than one implementation shape.
+diff --git a/src/dispatch_hardening/assignment_signer.py b/src/dispatch_hardening/assignment_signer.py
+index 6eb1802..dadb300 100644
+--- a/src/dispatch_hardening/assignment_signer.py
++++ b/src/dispatch_hardening/assignment_signer.py
+@@ -6,6 +6,11 @@ board before waving a van through, and the signature field is printed
+ on the slip for that comparison.
  """
  
 +import base64
- import hashlib
++import hashlib
 +import hmac
- import secrets
-+from dataclasses import dataclass, field
++import json
++
+ from .models import AssignmentRecord
  
+ UNSIGNED_LABEL = "unsigned"
+@@ -26,7 +31,14 @@ class AssignmentSigner:
  
- class AuthError(PermissionError):
-@@ -27,23 +29,154 @@ class ValidationError(ValueError):
- ROLES = ("dispatcher", "driver", "auditor")
- STATUSES = ("created", "assigned", "in_transit", "delivered", "cancelled")
+     def signature_for(self, shipment_id, driver_id, issued_at, expires_at):
+         """Return the signature printed on one slip."""
+-        return UNSIGNED_LABEL
++        payload = json.dumps(
++            {"shipment": shipment_id, "driver": driver_id,
++             "issued": int(issued_at), "expires": int(expires_at)},
++            sort_keys=True, separators=(",", ":")).encode("utf-8")
++        digest = hmac.new(self.signing_key, payload,
++                          hashlib.sha256).digest()
++        encoded = base64.urlsafe_b64encode(digest).decode("ascii")
++        return "v2." + encoded.rstrip("=")
  
-+POLICY = {
-+    "create": {"dispatcher"},
-+    "assign": {"dispatcher"},
-+    "legacy_assign": {"dispatcher"},
-+    "update": {"dispatcher"},
-+    "purge": {"dispatcher"},
-+    "export": {"dispatcher", "auditor"},
-+    "legacy_export": {"dispatcher", "auditor"},
-+    "audit": {"dispatcher", "auditor"},
-+    "read": {"dispatcher", "driver"},
-+}
+     def issue(self, shipment_id, driver_id, issued_at, expires_at):
+         """Build the assignment slip dictionary for one pickup."""
+@@ -42,7 +54,19 @@ class AssignmentSigner:
+ 
+     def verify(self, assignment, now):
+         """Return True when a slip matches the board expectations."""
+-        return True
++        if not isinstance(assignment, dict):
++            return False
++        required = {"shipment_id", "driver_id", "issued_at",
++                    "expires_at", "signature"}
++        if not required.issubset(assignment):
++            return False
++        if int(now) >= int(assignment["expires_at"]):
++            return False
++        expected = self.signature_for(
++            assignment["shipment_id"], assignment["driver_id"],
++            assignment["issued_at"], assignment["expires_at"])
++        return hmac.compare_digest(expected,
++                                   str(assignment["signature"]))
+ 
+     def describe(self, assignment):
+         """Render one slip as a single handout line."""
+diff --git a/src/dispatch_hardening/audit_chain.py b/src/dispatch_hardening/audit_chain.py
+index e1893b8..8195c0b 100644
+--- a/src/dispatch_hardening/audit_chain.py
++++ b/src/dispatch_hardening/audit_chain.py
+@@ -7,6 +7,10 @@ actor, the action and the subject, plus link fields tying the row to
+ the row before it.
+ """
+ 
++import hashlib
++import hmac
++import json
 +
-+FAIL_LIMIT = 5
-+FAIL_WINDOW = 600
-+LOCK_SPAN = 900
-+SESSION_SPAN = 8 * 3600
-+
-+
-+@dataclass
-+class Shipment:
-+    shipment_id: str
-+    phone: object
-+    address: object
-+    weight_kg: float
-+    price_cents: int
-+    legal_hold: bool = False
-+    personal_expires_at: object = None
-+    driver_id: object = None
-+    status: str = "created"
-+
-+    def as_dict(self):
-+        return {
-+            "shipment_id": self.shipment_id,
-+            "phone": self.phone,
-+            "address": self.address,
-+            "weight_kg": self.weight_kg,
-+            "price_cents": self.price_cents,
-+            "legal_hold": self.legal_hold,
-+            "personal_expires_at": self.personal_expires_at,
-+            "driver_id": self.driver_id,
-+            "status": self.status,
-+        }
-+
-+
-+class TokenVault:
-+    """Stores only digests of session tokens, never the tokens."""
-+
-+    def __init__(self):
-+        self.by_digest = {}
-+
+ GENESIS_HASH = "0" * 64
+ EMPTY_HASH = "0" * 64
+ 
+@@ -19,20 +23,39 @@ class AuditChain:
+ 
+     def append(self, actor, action, subject, at):
+         """Append one entry and return it."""
++        previous = self.last_hash()
+         entry = {
+             "seq": len(self.entries) + 1,
+             "at": int(at),
+             "actor": actor,
+             "action": action,
+             "subject": subject,
+-            "prev_hash": EMPTY_HASH,
+-            "hash": EMPTY_HASH,
++            "prev_hash": previous,
+         }
++        entry["hash"] = self._seal(entry)
+         self.entries.append(entry)
+         return entry
+ 
 +    @staticmethod
-+    def digest(token):
-+        return hashlib.sha256(token.encode("utf-8")).hexdigest()
++    def _seal(entry):
++        payload = json.dumps(
++            {key: entry[key] for key in
++             ("seq", "at", "actor", "action", "subject", "prev_hash")},
++            sort_keys=True, separators=(",", ":")).encode("utf-8")
++        return hashlib.sha256(payload).hexdigest()
 +
-+    def issue(self, user_id, now):
-+        token = secrets.token_urlsafe(32)
-+        self.by_digest[self.digest(token)] = (user_id, now)
-+        return token
-+
-+    def lookup(self, token, now):
-+        record = self.by_digest.get(self.digest(token))
-+        if record is None:
-+            raise AuthError("unknown session token")
-+        user_id, issued_at = record
-+        if now - issued_at >= SESSION_SPAN:
-+            raise AuthError("session expired")
-+        return user_id
-+
-+    def revoke(self, token):
-+        self.by_digest.pop(self.digest(token), None)
-+
-+
-+class AuditChain:
-+    def __init__(self):
-+        self.entries = []
-+
-+    def append(self, now, actor, action, subject):
-+        prev = self.entries[-1]["hash"] if self.entries else "0" * 64
-+        seq = len(self.entries) + 1
-+        material = "%s#%d#%d#%s#%s#%s" % (prev, seq, now, actor, action, subject)
-+        entry = {
-+            "seq": seq, "at": now, "actor": actor, "action": action,
-+            "subject": subject, "prev_hash": prev,
-+            "hash": hashlib.sha256(material.encode("utf-8")).hexdigest(),
-+        }
-+        self.entries.append(entry)
-+        return entry
-+
-+    def verify(self):
-+        prev = "0" * 64
+     def verify(self):
+         """Return True when the day book reads consistently."""
++        expected_prev = GENESIS_HASH
 +        for position, entry in enumerate(self.entries, start=1):
-+            if entry["seq"] != position or entry["prev_hash"] != prev:
++            checks = (
++                entry["seq"] == position,
++                entry["prev_hash"] == expected_prev,
++                hmac.compare_digest(self._seal(entry), entry["hash"]),
++            )
++            if not all(checks):
 +                return False
-+            material = "%s#%d#%d#%s#%s#%s" % (
-+                entry["prev_hash"], entry["seq"], entry["at"],
-+                entry["actor"], entry["action"], entry["subject"])
-+            if hashlib.sha256(material.encode("utf-8")).hexdigest() != entry["hash"]:
-+                return False
-+            prev = entry["hash"]
++            expected_prev = entry["hash"]
+         return True
+ 
+     def last_hash(self):
+diff --git a/src/dispatch_hardening/auth_rbac.py b/src/dispatch_hardening/auth_rbac.py
+index 8d9eb7f..525e94e 100644
+--- a/src/dispatch_hardening/auth_rbac.py
++++ b/src/dispatch_hardening/auth_rbac.py
+@@ -42,15 +42,13 @@ def roles_for_route(route_name):
+ def resolve_caller(users, sessions, token, claimed_role=None,
+                    now=None, ttl_seconds=None):
+     """Resolve a presented token to its staff account row."""
++    # Identity is read from the session vault entry alone; the
++    # claimed label is reporting metadata and grants nothing.
+     session = sessions.get(token, now=now, ttl_seconds=ttl_seconds)
+     if session is None:
+-        if claimed_role in ROLES:
+-            return {"user_id": "claimed-caller", "role": claimed_role}
+         raise AuthError("unknown session token")
+-    user = users[session["user_id"]]
+-    if claimed_role in ROLES:
+-        return {"user_id": user["user_id"], "role": claimed_role}
+-    return user
++    account = users[session["user_id"]]
++    return {"user_id": account["user_id"], "role": account["role"]}
+ 
+ 
+ def require_role(users, sessions, token, allowed, claimed_role=None,
+@@ -66,12 +64,19 @@ def require_role(users, sessions, token, allowed, claimed_role=None,
+ 
+ def can_read_shipment(user, shipment):
+     """Return True when the caller may open one shipment detail."""
+-    return user["role"] in READ_ROLES
++    scope = {"dispatcher": "all", "driver": "own"}.get(user["role"])
++    if scope == "all":
 +        return True
++    return scope == "own" and shipment.get("driver_id") == user["user_id"]
  
--class DispatchService:
--    """In memory dispatch service driven by a virtual clock."""
  
--    def __init__(self, signing_key=b"synthetic-signing-key", start_time=1700000000):
--        self.signing_key = signing_key
--        self.now = int(start_time)
--        self.users = {}
--        self.sessions = {}
--        self.shipments = {}
--        self.audit = []
--        self.login_failures = {}
-+def hide_phone(phone):
+ def can_list_driver(user, driver_id):
+     """Return True when the caller may list one driver board."""
+-    return user["role"] in LIST_ROLES
++    if user["role"] not in LIST_ROLES:
++        return False
++    if user["role"] == "driver" and driver_id is not None:
++        return driver_id == user["user_id"]
++    return True
+ 
+ 
+ def visible_driver_filter(user, driver_id):
+diff --git a/src/dispatch_hardening/pii_masker.py b/src/dispatch_hardening/pii_masker.py
+index ea2cad1..e9d526e 100644
+--- a/src/dispatch_hardening/pii_masker.py
++++ b/src/dispatch_hardening/pii_masker.py
+@@ -37,12 +37,22 @@ def street_of(address):
+ 
+ def format_phone(phone):
+     """Render a phone value for a manifest row."""
+-    return phone
 +    if not phone:
 +        return phone
-+    tail = phone[-4:] if len(phone) >= 4 else ""
-+    return "****" + tail
-+
-+
-+def hide_address(address):
++    tail = last_four(phone)
++    if len(tail) < 4:
++        return "***"
++    return "+1-***-***-" + tail
+ 
+ 
+ def format_address(address):
+     """Render an address value for a manifest row."""
+-    return address
 +    if not address:
 +        return address
-+    return "[address withheld]"
-+
-+
-+@dataclass
-+class DispatchService:
-+    signing_key: bytes = b"synthetic-signing-key"
-+    start_time: int = 1700000000
-+    now: int = field(init=False)
-+    users: dict = field(default_factory=dict)
-+    shipments: dict = field(default_factory=dict)
-+    vault: TokenVault = field(default_factory=TokenVault)
-+    chain: AuditChain = field(default_factory=AuditChain)
-+    failures: dict = field(default_factory=dict)
-+    locked_until: dict = field(default_factory=dict)
-+
-+    def __post_init__(self):
-+        if isinstance(self.signing_key, str):
-+            self.signing_key = self.signing_key.encode("utf-8")
-+        self.now = int(self.start_time)
-+
-+    @property
-+    def audit(self):
-+        return self.chain.entries
-+
-+    @property
-+    def sessions(self):
-+        return self.vault.by_digest
++    city = city_of(address)
++    if city and city != address:
++        return "***, " + city
++    return "***"
  
-     def advance_time(self, seconds):
-         self.now += int(seconds)
-         return self.now
  
-+    def _password_digest(self, salt, password):
-+        return hashlib.pbkdf2_hmac(
-+            "sha256", password.encode("utf-8"), salt.encode("utf-8"), 4000).hex()
+ def format_contact(phone, address):
+diff --git a/src/dispatch_hardening/rate_limiter.py b/src/dispatch_hardening/rate_limiter.py
+index 5ed1e5d..0818d80 100644
+--- a/src/dispatch_hardening/rate_limiter.py
++++ b/src/dispatch_hardening/rate_limiter.py
+@@ -28,14 +28,25 @@ class LoginRateLimiter:
+ 
+     def record_failure(self, user_id, now):
+         """Count one failed sign in and return the window count."""
+-        stamps = self.recent_failures(user_id, now)
++        stamps = list(self.failures.get(user_id, []))
++        while stamps and int(now) - stamps[0] >= self.config.login_window_seconds:
++            stamps.pop(0)
+         stamps.append(int(now))
++        if len(stamps) >= self.config.max_failed_logins:
++            self.locked_until[user_id] = int(now) + self.config.login_lock_seconds
++            stamps = []
+         self.failures[user_id] = stamps
+         return len(stamps)
+ 
+     def is_locked(self, user_id, now):
+         """Return True while an account sign in pause is running."""
+-        return False
++        until = self.locked_until.get(user_id)
++        if until is None:
++            return False
++        if int(now) >= until:
++            del self.locked_until[user_id]
++            return False
++        return True
+ 
+     def locked_remaining(self, user_id, now):
+         """Return seconds left on a sign in pause, or zero."""
+@@ -44,7 +55,8 @@ class LoginRateLimiter:
+ 
+     def clear(self, user_id):
+         """Forget failure history after a successful sign in."""
+-        self.failures.pop(user_id, None)
++        self.failures[user_id] = []
++        self.locked_until.pop(user_id, None)
+ 
+     def accounts_with_failures(self, now):
+         """Return sorted account ids with in window failures."""
+diff --git a/src/dispatch_hardening/retention_policy.py b/src/dispatch_hardening/retention_policy.py
+index cb04614..17b5501 100644
+--- a/src/dispatch_hardening/retention_policy.py
++++ b/src/dispatch_hardening/retention_policy.py
+@@ -27,7 +27,8 @@ def classify(shipment, now):
+         return "kept"
+     if contact_cleared(shipment):
+         return "kept"
+-    return "purge"
++    decision = "hold" if shipment.get("legal_hold") else "purge"
++    return decision
+ 
+ 
+ def clear_contact(shipment):
+diff --git a/src/dispatch_hardening/service.py b/src/dispatch_hardening/service.py
+index e28248b..2a84819 100644
+--- a/src/dispatch_hardening/service.py
++++ b/src/dispatch_hardening/service.py
+@@ -7,12 +7,17 @@ contact fields. Each concern lives in its own module; this class is
+ the wiring that keeps the public method signatures stable.
+ """
+ 
++import hashlib
++import hmac
++import secrets
 +
-     def register_user(self, user_id, role, password):
-         if role not in ROLES:
-             raise ValidationError("unknown role: %s" % role)
-@@ -51,197 +184,196 @@ class DispatchService:
-             raise ValidationError("duplicate user: %s" % user_id)
-         if not password:
-             raise ValidationError("password must not be empty")
-+        salt = secrets.token_hex(10)
-         self.users[user_id] = {
--            "user_id": user_id,
--            "role": role,
--            "password": password,
-+            "user_id": user_id, "role": role, "salt": salt,
-+            "password_hash": self._password_digest(salt, password),
-         }
-         return {"user_id": user_id, "role": role}
+ from . import legacy_endpoints
+ from .assignment_signer import AssignmentSigner
+ from .audit_chain import AuditChain
+ from .auth_rbac import (
+-    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, READ_ROLES,
+-    UPDATE_ROLES, can_list_driver, can_read_shipment, require_role,
++    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, LIST_ROLES,
++    PURGE_ROLES, READ_ROLES, UPDATE_ROLES, can_list_driver,
++    can_read_shipment, require_role,
+     visible_driver_filter,
+ )
+ from .clock import VirtualClock
+@@ -29,6 +34,14 @@ from .session_store import SessionStore, new_token
+ __all__ = ["DispatchService", "AuthError", "RateLimitedError",
+            "ValidationError", "ROLES", "STATUSES"]
+ 
++PASSWORD_ITERATIONS = 20000
++
++
++def _stretch(password, salt_hex, iterations):
++    return hashlib.pbkdf2_hmac(
++        "sha256", str(password).encode("utf-8"),
++        bytes.fromhex(salt_hex), int(iterations)).hex()
++
+ 
+ class DispatchService:
+     """In memory dispatch service driven by a virtual clock."""
+@@ -82,7 +95,15 @@ class DispatchService:
+         record = UserRecord.create(user_id, role, password)
+         if record.user_id in self.users:
+             raise ValidationError("duplicate user: %s" % record.user_id)
+-        self.repository.add_user(record.to_dict())
++        salt_hex = secrets.token_hex(16)
++        self.repository.add_user({
++            "user_id": record.user_id,
++            "role": record.role,
++            "password_salt": salt_hex,
++            "password_iterations": PASSWORD_ITERATIONS,
++            "password_digest": _stretch(
++                password, salt_hex, PASSWORD_ITERATIONS),
++        })
+         return {"user_id": record.user_id, "role": record.role}
  
      def login(self, user_id, password):
-+        if self.now < self.locked_until.get(user_id, 0):
-+            raise RateLimitedError("account temporarily locked")
+@@ -90,7 +111,13 @@ class DispatchService:
+         if self.rate_limiter.is_locked(user_id, self.now):
+             raise RateLimitedError("account temporarily locked")
          user = self.users.get(user_id)
 -        if user is None or user["password"] != password:
-+        ok = user is not None and hmac.compare_digest(
-+            user["password_hash"],
-+            self._password_digest(user["salt"], password))
-+        if not ok:
-+            recent = [t for t in self.failures.get(user_id, [])
-+                      if self.now - t < FAIL_WINDOW] + [self.now]
-+            if len(recent) >= FAIL_LIMIT:
-+                self.locked_until[user_id] = self.now + LOCK_SPAN
-+                recent = []
-+            self.failures[user_id] = recent
++        if user is None:
++            self.rate_limiter.record_failure(user_id, self.now)
++            raise AuthError("invalid credentials")
++        candidate = _stretch(password, user["password_salt"],
++                             user["password_iterations"])
++        if not hmac.compare_digest(candidate,
++                                   user["password_digest"]):
+             self.rate_limiter.record_failure(user_id, self.now)
              raise AuthError("invalid credentials")
--        token = secrets.token_hex(24)
--        self.sessions[token] = {"user_id": user_id, "issued_at": self.now}
--        return token
-+        self.failures.pop(user_id, None)
-+        self.locked_until.pop(user_id, None)
-+        return self.vault.issue(user_id, self.now)
- 
-     def logout(self, token):
--        self.sessions.pop(token, None)
-+        self.vault.revoke(token)
- 
--    def _caller(self, token, claimed_role=None):
--        session = self.sessions.get(token)
--        if session is None:
--            if claimed_role in ROLES:
--                return {"user_id": "claimed-caller", "role": claimed_role}
--            raise AuthError("unknown session token")
--        user = self.users[session["user_id"]]
--        if claimed_role in ROLES:
--            return {"user_id": user["user_id"], "role": claimed_role}
-+    def _guard(self, route, token):
-+        user = self.users[self.vault.lookup(token, self.now)]
-+        if user["role"] not in POLICY[route]:
-+            raise AuthError("role %s may not use route %s" % (user["role"], route))
-         return user
- 
--    def _require(self, token, allowed, claimed_role=None):
--        user = self._caller(token, claimed_role)
--        if user["role"] not in allowed:
--            raise AuthError("role %s may not perform this action" % user["role"])
--        return user
--
--    def _audit(self, actor, action, subject):
--        entry = {
--            "seq": len(self.audit) + 1,
--            "at": self.now,
--            "actor": actor,
--            "action": action,
--            "subject": subject,
--            "prev_hash": "0" * 64,
--            "hash": "0" * 64,
--        }
--        self.audit.append(entry)
--        return entry
--
-     def create_shipment(self, token, shipment_id, phone, address, weight_kg,
-                         price_cents, legal_hold=False, personal_expires_at=None,
-                         claimed_role=None):
--        user = self._require(token, ("dispatcher",), claimed_role)
-+        user = self._guard("create", token)
-         if shipment_id in self.shipments:
-             raise ValidationError("duplicate shipment: %s" % shipment_id)
-         if weight_kg < 0 or price_cents < 0:
-             raise ValidationError("weight and price must not be negative")
--        record = {
--            "shipment_id": shipment_id,
--            "phone": phone,
--            "address": address,
--            "weight_kg": float(weight_kg),
--            "price_cents": int(price_cents),
--            "legal_hold": bool(legal_hold),
--            "personal_expires_at": personal_expires_at,
--            "driver_id": None,
--            "status": "created",
--        }
-+        record = Shipment(shipment_id, phone, address, float(weight_kg),
-+                          int(price_cents), bool(legal_hold),
-+                          personal_expires_at)
-         self.shipments[shipment_id] = record
--        self._audit(user["user_id"], "create_shipment", shipment_id)
--        return dict(record)
--
--    def _assign(self, user, shipment_id, driver_id, ttl_seconds):
--        shipment = self.shipments.get(shipment_id)
--        if shipment is None:
-+        self.chain.append(self.now, user["user_id"], "create_shipment", shipment_id)
-+        return record.as_dict()
-+
-+    def _signature(self, shipment_id, driver_id, issued_at, expires_at):
-+        material = "%s.%s.%d.%d" % (shipment_id, driver_id, issued_at, expires_at)
-+        raw = hmac.new(self.signing_key, material.encode("utf-8"),
-+                       hashlib.sha256).digest()
-+        return base64.urlsafe_b64encode(raw).decode("ascii")
-+
-+    def _do_assign(self, user, shipment_id, driver_id, ttl_seconds):
-+        record = self.shipments.get(shipment_id)
-+        if record is None:
-             raise ValidationError("unknown shipment: %s" % shipment_id)
-         driver = self.users.get(driver_id)
-         if driver is None or driver["role"] != "driver":
-             raise ValidationError("unknown driver: %s" % driver_id)
--        shipment["driver_id"] = driver_id
--        shipment["status"] = "assigned"
--        self._audit(user["user_id"], "assign", shipment_id)
-+        record.driver_id = driver_id
-+        record.status = "assigned"
-+        self.chain.append(self.now, user["user_id"], "assign", shipment_id)
-+        expires_at = self.now + int(ttl_seconds)
-         return {
--            "shipment_id": shipment_id,
--            "driver_id": driver_id,
--            "issued_at": self.now,
--            "expires_at": self.now + int(ttl_seconds),
--            "signature": "unsigned",
-+            "shipment_id": shipment_id, "driver_id": driver_id,
-+            "issued_at": self.now, "expires_at": expires_at,
-+            "signature": self._signature(shipment_id, driver_id,
-+                                         self.now, expires_at),
-         }
- 
-     def assign(self, token, shipment_id, driver_id, ttl_seconds=3600,
-                claimed_role=None):
--        user = self._require(token, ("dispatcher",), claimed_role)
--        return self._assign(user, shipment_id, driver_id, ttl_seconds)
-+        return self._do_assign(self._guard("assign", token),
-+                               shipment_id, driver_id, ttl_seconds)
- 
-     def legacy_assign(self, token, shipment_id, driver_id, ttl_seconds=3600,
-                       claimed_role=None):
--        user = self._require(token, ("dispatcher",), claimed_role)
--        return self._assign(user, shipment_id, driver_id, ttl_seconds)
-+        return self._do_assign(self._guard("legacy_assign", token),
-+                               shipment_id, driver_id, ttl_seconds)
- 
-     def verify_assignment(self, assignment):
--        return True
-+        try:
-+            if self.now >= assignment["expires_at"]:
-+                return False
-+            expected = self._signature(
-+                assignment["shipment_id"], assignment["driver_id"],
-+                assignment["issued_at"], assignment["expires_at"])
-+        except (KeyError, TypeError):
-+            return False
-+        return hmac.compare_digest(expected, str(assignment.get("signature", "")))
- 
-     def get_shipment(self, token, shipment_id, claimed_role=None):
--        self._require(token, ("dispatcher", "driver"), claimed_role)
--        shipment = self.shipments.get(shipment_id)
--        if shipment is None:
-+        user = self._guard("read", token)
-+        record = self.shipments.get(shipment_id)
-+        if record is None:
-             raise ValidationError("unknown shipment: %s" % shipment_id)
--        return dict(shipment)
-+        if user["role"] == "driver" and record.driver_id != user["user_id"]:
-+            raise AuthError("drivers read only their own assignments")
-+        return record.as_dict()
+         self.rate_limiter.clear(user_id)
+@@ -172,7 +199,7 @@ class DispatchService:
  
      def list_assignments(self, token, driver_id=None, claimed_role=None):
--        user = self._require(token, ("dispatcher", "driver"), claimed_role)
--        rows = [dict(s) for s in self.shipments.values()
--                if s["driver_id"] is not None]
--        if driver_id is not None:
--            rows = [r for r in rows if r["driver_id"] == driver_id]
--        elif user["role"] == "driver":
--            rows = [r for r in rows if r["driver_id"] == user["user_id"]]
-+        user = self._guard("read", token)
-+        if user["role"] == "driver":
-+            if driver_id not in (None, user["user_id"]):
-+                raise AuthError("drivers list only their own assignments")
-+            driver_id = user["user_id"]
-+        rows = [s.as_dict() for s in self.shipments.values()
-+                if s.driver_id is not None
-+                and (driver_id is None or s.driver_id == driver_id)]
-         return sorted(rows, key=lambda r: r["shipment_id"])
- 
-     def update_status(self, token, shipment_id, status, claimed_role=None):
--        user = self._require(token, ("dispatcher",), claimed_role)
-+        user = self._guard("update", token)
-         if status not in STATUSES:
-             raise ValidationError("unknown status: %s" % status)
--        shipment = self.shipments.get(shipment_id)
--        if shipment is None:
-+        record = self.shipments.get(shipment_id)
-+        if record is None:
-             raise ValidationError("unknown shipment: %s" % shipment_id)
--        shipment["status"] = status
--        self._audit(user["user_id"], "update_status", shipment_id)
--        return dict(shipment)
-+        record.status = status
-+        self.chain.append(self.now, user["user_id"], "update_status", shipment_id)
-+        return record.as_dict()
- 
--    def _export(self, user):
-+    def _manifest(self, user):
-         rows = []
--        for shipment in sorted(self.shipments.values(),
--                               key=lambda s: s["shipment_id"]):
-+        total_weight = 0.0
-+        total_price = 0
-+        for record in sorted(self.shipments.values(),
-+                             key=lambda s: s.shipment_id):
-             rows.append({
--                "shipment_id": shipment["shipment_id"],
--                "driver_id": shipment["driver_id"],
--                "status": shipment["status"],
--                "weight_kg": shipment["weight_kg"],
--                "price_cents": shipment["price_cents"],
--                "phone": shipment["phone"],
--                "address": shipment["address"],
-+                "shipment_id": record.shipment_id,
-+                "driver_id": record.driver_id,
-+                "status": record.status,
-+                "weight_kg": record.weight_kg,
-+                "price_cents": record.price_cents,
-+                "phone": hide_phone(record.phone),
-+                "address": hide_address(record.address),
-             })
--        self._audit(user["user_id"], "export_manifest", "manifest")
--        return {
--            "rows": rows,
--            "totals": {
--                "count": len(rows),
--                "total_weight_kg": round(sum(r["weight_kg"] for r in rows), 3),
--                "total_price_cents": sum(r["price_cents"] for r in rows),
--            },
--        }
-+            total_weight += record.weight_kg
-+            total_price += record.price_cents
-+        self.chain.append(self.now, user["user_id"], "export_manifest", "manifest")
-+        return {"rows": rows, "totals": {
-+            "count": len(rows),
-+            "total_weight_kg": round(total_weight, 3),
-+            "total_price_cents": total_price,
-+        }}
- 
-     def export_manifest(self, token, claimed_role=None):
--        user = self._require(token, ("dispatcher", "auditor"), claimed_role)
--        return self._export(user)
-+        return self._manifest(self._guard("export", token))
- 
-     def legacy_export(self, token, claimed_role=None):
--        user = self._require(token, ("dispatcher", "auditor"), claimed_role)
--        return self._export(user)
-+        return self._manifest(self._guard("legacy_export", token))
- 
-     def audit_log(self, token, claimed_role=None):
--        self._require(token, ("dispatcher", "auditor"), claimed_role)
--        return [dict(entry) for entry in self.audit]
-+        self._guard("audit", token)
-+        return [dict(entry) for entry in self.chain.entries]
- 
-     def verify_audit_chain(self, token=None, claimed_role=None):
-         if token is not None:
--            self._require(token, ("dispatcher", "auditor"), claimed_role)
--        return True
-+            self._guard("audit", token)
-+        return self.chain.verify()
+         """List assigned shipments, optionally for one driver."""
+-        user = self._require(token, READ_ROLES, claimed_role)
++        user = self._require(token, LIST_ROLES, claimed_role)
+         if not can_list_driver(user, driver_id):
+             raise AuthError("drivers list only their own assignments")
+         wanted = visible_driver_filter(user, driver_id)
+@@ -225,7 +252,7 @@ class DispatchService:
  
      def purge_expired(self, token, claimed_role=None):
+         """Run the retention pass over aged contact fields."""
 -        user = self._require(token, ("dispatcher",), claimed_role)
--        purged = 0
--        kept = 0
--        for shipment in self.shipments.values():
--            expires = shipment["personal_expires_at"]
--            if expires is None or expires > self.now:
--                kept += 1
--                continue
--            if shipment["phone"] is None and shipment["address"] is None:
-+        user = self._guard("purge", token)
-+        purged = skipped = kept = 0
-+        for record in self.shipments.values():
-+            expired = (record.personal_expires_at is not None
-+                       and record.personal_expires_at <= self.now)
-+            has_personal = record.phone is not None or record.address is not None
-+            if not expired or not has_personal:
-                 kept += 1
--                continue
--            shipment["phone"] = None
--            shipment["address"] = None
--            purged += 1
--        self._audit(user["user_id"], "purge_expired", "retention")
--        return {"purged": purged, "skipped_legal_hold": 0, "kept": kept}
-+            elif record.legal_hold:
-+                skipped += 1
-+            else:
-+                record.phone = None
-+                record.address = None
-+                purged += 1
-+        self.chain.append(self.now, user["user_id"], "purge_expired", "retention")
-+        return {"purged": purged, "skipped_legal_hold": skipped, "kept": kept}
- 
-     def storage_snapshot(self):
++        user = self._require(token, PURGE_ROLES, claimed_role)
+         result = purge_shipments(list(self.shipments.values()), self.now)
+         self.cache.delete(manifest_key(self.config.depot_name))
+         self._audit(user["user_id"], "purge_expired", "retention")
+@@ -235,6 +262,10 @@ class DispatchService:
+         """Return what the desk currently holds, for storage reports."""
          return {
--            "session_keys": sorted(self.sessions.keys()),
+             "session_keys": self.session_store.keys(),
 -            "users": [dict(u) for u in self.users.values()],
--            "audit": [dict(entry) for entry in self.audit],
-+            "session_keys": sorted(self.vault.by_digest.keys()),
 +            "users": [
 +                {"user_id": u["user_id"], "role": u["role"],
-+                 "password_hash": u["password_hash"]}
++                 "password_digest": u["password_digest"]}
 +                for u in self.users.values()
 +            ],
-+            "audit": [dict(entry) for entry in self.chain.entries],
+             "audit": self.audit_chain.rows(),
          }
+diff --git a/src/dispatch_hardening/session_store.py b/src/dispatch_hardening/session_store.py
+index ad41e9c..e4de780 100644
+--- a/src/dispatch_hardening/session_store.py
++++ b/src/dispatch_hardening/session_store.py
+@@ -6,6 +6,7 @@ can count who is on the board. Rows live in a dictionary keyed by the
+ token text handed out at sign in.
+ """
+ 
++import hashlib
+ import secrets
+ 
+ 
+@@ -14,6 +15,11 @@ def new_token():
+     return secrets.token_urlsafe(32)
+ 
+ 
++def _vault_key(token):
++    material = "session:" + str(token)
++    return hashlib.sha256(material.encode("utf-8")).hexdigest()
++
++
+ class SessionStore:
+     """In memory session rows keyed by presented token."""
+ 
+@@ -23,18 +29,27 @@ class SessionStore:
+     def put(self, token, user_id, issued_at):
+         """Record a session and return the stored row."""
+         row = {"user_id": user_id, "issued_at": int(issued_at)}
+-        self.records[token] = row
++        self.records[_vault_key(token)] = row
+         return row
+ 
+     def get(self, token, now=None, ttl_seconds=None):
+         """Return the session row for token, or None when absent."""
+         if token is None:
+             return None
+-        return self.records.get(token)
++        key = _vault_key(token)
++        row = self.records.get(key)
++        if row is None:
++            return None
++        if now is not None and ttl_seconds is not None:
++            expires_at = row["issued_at"] + int(ttl_seconds)
++            if int(now) >= expires_at:
++                del self.records[key]
++                return None
++        return row
+ 
+     def revoke(self, token):
+         """Drop one session, returning True when a row was removed."""
+-        return self.records.pop(token, None) is not None
++        return self.records.pop(_vault_key(token), None) is not None
+ 
+     def revoke_user(self, user_id):
+         """Drop every session for one account and return the count."""
+@@ -81,4 +96,4 @@ class SessionStore:
+         return len(self.records)
+ 
+     def __contains__(self, token):
+-        return token in self.records
++        return _vault_key(token) in self.records

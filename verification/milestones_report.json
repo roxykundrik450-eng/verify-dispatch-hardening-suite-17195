@@ -28,11 +28,15 @@
       "files": [
         "environment/fixtures/dispatch_seed.json",
         "src/dispatch_hardening/service.py",
-        "instruction.md"
+        "src/dispatch_hardening/fixtures.py",
+        "db/init/001_schema.sql",
+        "instruction.md",
+        "checkpoints/m1/verify.sh"
       ],
       "behaviors": [
         "seeded fixtures regenerate deterministically",
-        "starter happy path assigns and exports"
+        "starter happy path assigns and exports",
+        "operations modules behave on the untouched starter"
       ],
       "replayed": true
     },
@@ -41,7 +45,8 @@
       "checkpoint": "checkpoints/m2",
       "files": [
         "solution/reference.patch",
-        "tests/test_dispatch_hardening.py"
+        "tests/test_dispatch_hardening.py",
+        "checkpoints/m2/verify.sh"
       ],
       "behaviors": [
         "claimed role never widens access",
@@ -56,7 +61,8 @@
       "checkpoint": "checkpoints/m3",
       "files": [
         "solution/alt_impl.patch",
-        "verification/run_neg_controls.py"
+        "verification/run_neg_controls.py",
+        "checkpoints/m3/verify.sh"
       ],
       "behaviors": [
         "export masks contact fields with exact totals",
@@ -73,11 +79,14 @@
         "verification/mutation_report.json",
         "verification/model_trial_report.md",
         "verification/anti_cheat_audit.md",
-        "verification/SHA256SUMS"
+        "verification/package_report.json",
+        "verification/SHA256SUMS",
+        "checkpoints/m4/verify.sh"
       ],
       "behaviors": [
         "mutation kill rate at or above floor",
-        "trial and anti-cheat records present",
+        "replay and anti-cheat records present",
+        "package shape gates pass",
         "checksum manifest verifies"
       ],
       "replayed": true

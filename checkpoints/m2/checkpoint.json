@@ -4,7 +4,8 @@
   "status": "complete",
   "files": [
     "solution/reference.patch",
-    "tests/test_dispatch_hardening.py"
+    "tests/test_dispatch_hardening.py",
+    "checkpoints/m2/verify.sh"
   ],
   "behaviors": [
     "claimed role never widens access",
@@ -12,5 +13,5 @@
     "tampered assignment fails verification",
     "fifth failed login locks the account"
   ],
-  "replay": "python3 verification/check_milestones.py"
+  "replay": "bash checkpoints/m2/verify.sh"
 }

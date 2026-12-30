@@ -1,15 +1,19 @@
 {
   "milestone_id": "M1",
-  "title": "Fixtures, starter service and characterization",
+  "title": "Fixtures, starter modules and characterization",
   "status": "complete",
   "files": [
     "environment/fixtures/dispatch_seed.json",
     "src/dispatch_hardening/service.py",
-    "instruction.md"
+    "src/dispatch_hardening/fixtures.py",
+    "db/init/001_schema.sql",
+    "instruction.md",
+    "checkpoints/m1/verify.sh"
   ],
   "behaviors": [
     "seeded fixtures regenerate deterministically",
-    "starter happy path assigns and exports"
+    "starter happy path assigns and exports",
+    "operations modules behave on the untouched starter"
   ],
-  "replay": "python3 verification/check_milestones.py"
+  "replay": "bash checkpoints/m1/verify.sh"
 }

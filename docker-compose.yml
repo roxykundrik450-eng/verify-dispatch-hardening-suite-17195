@@ -1,4 +1,40 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dispatch
+      POSTGRES_USER: dispatch
+      POSTGRES_PASSWORD: dispatch-local-only
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - dispatch_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dispatch -d dispatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dispatch_internal
+    cpus: 1.0
+    mem_limit: 1g
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--protected-mode", "yes"]
+    volumes:
+      - dispatch_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+    networks:
+      - dispatch_internal
+    cpus: 0.5
+    mem_limit: 512m
+
   solve:
     build:
       context: .
@@ -7,7 +43,27 @@ services:
     working_dir: /app
     environment:
       PYTHONPATH: /app/src
-    network_mode: none
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: dispatch
+      PGUSER: dispatch
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - dispatch_internal
     cpus: 2.0
     mem_limit: 4g
     command: ["python3", "-m", "dispatch_hardening"]
+
+networks:
+  dispatch_internal:
+    internal: true
+
+volumes:
+  dispatch_pgdata:
+  dispatch_redisdata:

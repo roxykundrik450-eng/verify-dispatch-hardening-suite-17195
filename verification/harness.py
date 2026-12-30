@@ -68,3 +68,37 @@ def oracle_run(patch_rel=None):
         return run_tests(repo)
     finally:
         shutil.rmtree(repo.parent, ignore_errors=True)
+
+
+def solve_script_run(alt=False, pass_path=False):
+    """Apply a patch through solution/solve.sh in a fresh copy.
+
+    With pass_path the script is invoked from outside the copy with
+    the copy path as its argument; without it the script runs from
+    inside the copy with no argument. Both forms must apply cleanly
+    and the behavior suite must pass afterwards.
+    """
+    repo = fresh_copy()
+    try:
+        env = dict(os.environ)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        if alt:
+            env["ALT"] = "1"
+        if pass_path:
+            command = ["bash", str(repo / "solution" / "solve.sh"),
+                       str(repo)]
+            cwd = repo.parent
+        else:
+            command = ["bash", "solution/solve.sh"]
+            cwd = repo
+        applied = subprocess.run(command, cwd=cwd, env=env,
+                                 capture_output=True, text=True,
+                                 timeout=120)
+        outcome = run_tests(repo)
+        outcome["solve_exit_code"] = applied.returncode
+        outcome["solve_output"] = applied.stdout + applied.stderr
+        outcome["alt"] = alt
+        outcome["pass_path"] = pass_path
+        return outcome
+    finally:
+        shutil.rmtree(repo.parent, ignore_errors=True)

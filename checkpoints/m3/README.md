@@ -6,6 +6,7 @@ Evidence files:
 
 - `solution/alt_impl.patch`
 - `verification/run_neg_controls.py`
+- `checkpoints/m3/verify.sh`
 
 Behaviors frozen at this checkpoint:
 
@@ -13,3 +14,5 @@ Behaviors frozen at this checkpoint:
 - audit tampering is detected
 - purge skips legal hold records
 - partial fixes are rejected
+
+Replay with `bash checkpoints/m3/verify.sh`, which runs the staged selection in an isolated copy.

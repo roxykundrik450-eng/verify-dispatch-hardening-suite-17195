@@ -2,7 +2,7 @@
   "milestones": [
     {
       "id": "M1",
-      "title": "Fixtures, starter service and characterization",
+      "title": "Fixtures, starter modules and characterization",
       "depends_on": [],
       "checkpoint": "checkpoints/m1",
       "estimate_hours": 12
@@ -27,7 +27,7 @@
     },
     {
       "id": "M4",
-      "title": "Mutation run, model trial, anti-cheat audit, packaging",
+      "title": "Mutation run, isolated replay, anti-cheat audit, packaging",
       "depends_on": [
         "M3"
       ],

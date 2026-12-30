@@ -118,6 +118,9 @@ class RoleCheckTest(unittest.TestCase):
             svc.list_assignments(tok["drv-a"], driver_id="drv-b")
         own = svc.list_assignments(tok["drv-a"], driver_id="drv-a")
         self.assertEqual([r["shipment_id"] for r in own], ["SHP-1"])
+        own_default = svc.list_assignments(tok["drv-a"])
+        self.assertEqual([r["shipment_id"] for r in own_default],
+                         ["SHP-1"])
         all_rows = svc.list_assignments(tok["disp"])
         self.assertEqual(len(all_rows), 2)
 
@@ -256,6 +259,10 @@ class SignedAssignmentTest(unittest.TestCase):
         forged = dict(self.assignment, shipment_id="SHP-2")
         self.assertFalse(self.svc.verify_assignment(forged))
 
+    def test_tampered_issued_at_fails(self):
+        forged = dict(self.assignment, issued_at=START - 3600)
+        self.assertFalse(self.svc.verify_assignment(forged))
+
     def test_tampered_expiry_or_signature_fails(self):
         forged = dict(self.assignment, expires_at=START + 999999)
         self.assertFalse(self.svc.verify_assignment(forged))
@@ -384,6 +391,149 @@ class RetentionPurgeTest(unittest.TestCase):
         self.assertEqual(svc.purge_expired(tok["disp"])["purged"], 0)
         svc.advance_time(1)
         self.assertEqual(svc.purge_expired(tok["disp"])["purged"], 1)
+
+
+class BoundaryAndLegacyTest(unittest.TestCase):
+    def test_unknown_token_with_claimed_role_rejected_on_legacy(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        with self.assertRaises(AuthError):
+            svc.legacy_assign("bogus", "SHP-1", "drv-a",
+                              claimed_role="dispatcher")
+        with self.assertRaises(AuthError):
+            svc.legacy_export("bogus", claimed_role="auditor")
+        with self.assertRaises(AuthError):
+            svc.audit_log("bogus", claimed_role="auditor")
+        with self.assertRaises(AuthError):
+            svc.update_status("bogus", "SHP-1", "delivered",
+                              claimed_role="dispatcher")
+        with self.assertRaises(AuthError):
+            svc.purge_expired("bogus", claimed_role="dispatcher")
+        with self.assertRaises(AuthError):
+            svc.list_assignments("bogus", claimed_role="driver")
+
+    def test_expired_session_rejected_on_legacy_routes(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        svc.advance_time(8 * 3600)
+        with self.assertRaises(AuthError):
+            svc.legacy_export(tok["disp"])
+        with self.assertRaises(AuthError):
+            svc.legacy_assign(tok["disp"], "SHP-1", "drv-a")
+
+    def test_driver_cannot_read_unassigned_shipment(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        with self.assertRaises(AuthError):
+            svc.get_shipment(tok["drv-a"], "SHP-1")
+        self.assertEqual(svc.list_assignments(tok["drv-a"]), [])
+
+    def test_auditor_cannot_list_assignments(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        svc.assign(tok["disp"], "SHP-1", "drv-a")
+        with self.assertRaises(AuthError):
+            svc.list_assignments(tok["aud"])
+        with self.assertRaises(AuthError):
+            svc.list_assignments(tok["aud"], driver_id="drv-a")
+
+    def test_failures_outside_window_do_not_lock(self):
+        svc, tok = make_service()
+        for _ in range(4):
+            with self.assertRaises(AuthError):
+                svc.login("disp", "wrong-password")
+        svc.advance_time(10 * 60 + 1)
+        with self.assertRaises(AuthError):
+            svc.login("disp", "wrong-password")
+        self.assertTrue(svc.login("disp", "disp-password"))
+
+    def test_lock_does_not_extend_on_refused_attempts(self):
+        svc, tok = make_service()
+        for _ in range(5):
+            with self.assertRaises(AuthError):
+                svc.login("disp", "wrong-password")
+        svc.advance_time(14 * 60)
+        with self.assertRaises(RateLimitedError):
+            svc.login("disp", "disp-password")
+        svc.advance_time(61)
+        self.assertTrue(svc.login("disp", "disp-password"))
+
+    def test_assignment_with_missing_fields_fails(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        assignment = svc.assign(tok["disp"], "SHP-1", "drv-a")
+        for field_name in ("shipment_id", "driver_id", "issued_at",
+                           "expires_at", "signature"):
+            broken = {k: v for k, v in assignment.items()
+                      if k != field_name}
+            self.assertFalse(svc.verify_assignment(broken), field_name)
+        self.assertFalse(svc.verify_assignment({}))
+        self.assertFalse(svc.verify_assignment(None))
+
+    def test_audit_actor_and_subject_tamper_detected(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"])
+        svc.assign(tok["disp"], "SHP-1", "drv-a")
+        svc.audit[0]["actor"] = "someone-else"
+        self.assertFalse(svc.verify_audit_chain(tok["aud"]))
+        svc2, tok2 = make_service()
+        add_shipment(svc2, tok2["disp"])
+        svc2.audit[0]["subject"] = "SHP-OTHER"
+        self.assertFalse(svc2.verify_audit_chain(tok2["aud"]))
+
+    def test_purge_without_expiry_keeps_contact_fields(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"], "SHP-KEEP",
+                     personal_expires_at=None)
+        svc.advance_time(365 * 86400)
+        fresh = svc.login("disp", "disp-password")
+        result = svc.purge_expired(fresh)
+        self.assertEqual(result["purged"], 0)
+        row = svc.get_shipment(fresh, "SHP-KEEP")
+        self.assertEqual(row["phone"], PHONE)
+
+    def test_export_after_purge_still_reconciles(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"], "SHP-OLD",
+                     personal_expires_at=START - 5)
+        svc.purge_expired(tok["disp"])
+        manifest = svc.export_manifest(tok["aud"])
+        self.assertEqual(manifest["totals"]["count"], 1)
+        self.assertEqual(manifest["totals"]["total_price_cents"], 7300)
+        self.assertNotIn(PHONE, repr(manifest))
+
+    def test_registration_and_status_validation(self):
+        svc, tok = make_service()
+        with self.assertRaises(ValidationError):
+            svc.register_user("new", "manager", "password")
+        with self.assertRaises(ValidationError):
+            svc.register_user("new", "driver", "")
+        add_shipment(svc, tok["disp"])
+        with self.assertRaises(ValidationError):
+            svc.update_status(tok["disp"], "SHP-1", "teleported")
+        with self.assertRaises(ValidationError):
+            svc.get_shipment(tok["disp"], "SHP-404")
+        with self.assertRaises(ValidationError):
+            add_shipment(svc, tok["disp"], "SHP-NEG", weight_kg=-1)
+
+    def test_dispatcher_listing_filter_and_chain_without_token(self):
+        svc, tok = make_service()
+        add_shipment(svc, tok["disp"], "SHP-1")
+        add_shipment(svc, tok["disp"], "SHP-2")
+        svc.assign(tok["disp"], "SHP-1", "drv-a")
+        svc.assign(tok["disp"], "SHP-2", "drv-b")
+        rows = svc.list_assignments(tok["disp"], driver_id="drv-b")
+        self.assertEqual([r["shipment_id"] for r in rows], ["SHP-2"])
+        self.assertTrue(svc.verify_audit_chain())
+        svc.export_manifest(tok["disp"])
+        svc.update_status(tok["disp"], "SHP-1", "in_transit")
+        svc.purge_expired(tok["disp"])
+        actions = [e["action"] for e in svc.audit_log(tok["aud"])]
+        self.assertIn("export_manifest", actions)
+        self.assertIn("update_status", actions)
+        self.assertIn("purge_expired", actions)
+        svc.logout("never-issued")
+        self.assertTrue(svc.export_manifest(tok["disp"]))
 
 
 if __name__ == "__main__":

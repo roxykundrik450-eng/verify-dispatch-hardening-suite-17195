@@ -5,6 +5,7 @@ FROM python:3.12.8-slim-bookworm
 # only, no package downloads, no tests or solutions copied in.
 WORKDIR /app
 COPY src/ /app/src/
+COPY db/ /app/db/
 COPY environment/fixtures/ /app/fixtures/
 COPY instruction.md /app/instruction.md
 COPY task.yaml /app/task.yaml

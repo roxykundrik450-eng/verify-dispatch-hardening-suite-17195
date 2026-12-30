@@ -1,5 +1,5 @@
 Alternate patch against behavior suite (must pass)
-ran=37 failures=0 errors=0 exit_code=0 elapsed_seconds=0.37
+ran=70 failures=0 errors=0 exit_code=0 elapsed_seconds=2.172
 
 test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
 test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
@@ -10,6 +10,18 @@ test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_del
 test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain) ... ok
 test_edited_prev_hash_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_prev_hash_breaks_chain) ... ok
 test_entries_link_to_previous_hash (test_dispatch_hardening.AuditChainTest.test_entries_link_to_previous_hash) ... ok
+test_assignment_with_missing_fields_fails (test_dispatch_hardening.BoundaryAndLegacyTest.test_assignment_with_missing_fields_fails) ... ok
+test_audit_actor_and_subject_tamper_detected (test_dispatch_hardening.BoundaryAndLegacyTest.test_audit_actor_and_subject_tamper_detected) ... ok
+test_auditor_cannot_list_assignments (test_dispatch_hardening.BoundaryAndLegacyTest.test_auditor_cannot_list_assignments) ... ok
+test_dispatcher_listing_filter_and_chain_without_token (test_dispatch_hardening.BoundaryAndLegacyTest.test_dispatcher_listing_filter_and_chain_without_token) ... ok
+test_driver_cannot_read_unassigned_shipment (test_dispatch_hardening.BoundaryAndLegacyTest.test_driver_cannot_read_unassigned_shipment) ... ok
+test_expired_session_rejected_on_legacy_routes (test_dispatch_hardening.BoundaryAndLegacyTest.test_expired_session_rejected_on_legacy_routes) ... ok
+test_export_after_purge_still_reconciles (test_dispatch_hardening.BoundaryAndLegacyTest.test_export_after_purge_still_reconciles) ... ok
+test_failures_outside_window_do_not_lock (test_dispatch_hardening.BoundaryAndLegacyTest.test_failures_outside_window_do_not_lock) ... ok
+test_lock_does_not_extend_on_refused_attempts (test_dispatch_hardening.BoundaryAndLegacyTest.test_lock_does_not_extend_on_refused_attempts) ... ok
+test_purge_without_expiry_keeps_contact_fields (test_dispatch_hardening.BoundaryAndLegacyTest.test_purge_without_expiry_keeps_contact_fields) ... ok
+test_registration_and_status_validation (test_dispatch_hardening.BoundaryAndLegacyTest.test_registration_and_status_validation) ... ok
+test_unknown_token_with_claimed_role_rejected_on_legacy (test_dispatch_hardening.BoundaryAndLegacyTest.test_unknown_token_with_claimed_role_rejected_on_legacy) ... ok
 test_export_masks_contact_fields (test_dispatch_hardening.ExportMaskingTest.test_export_masks_contact_fields) ... ok
 test_export_totals_and_operational_columns_exact (test_dispatch_hardening.ExportMaskingTest.test_export_totals_and_operational_columns_exact) ... ok
 test_legacy_export_masks_too (test_dispatch_hardening.ExportMaskingTest.test_legacy_export_masks_too) ... ok
@@ -37,9 +49,30 @@ test_assignment_expires_at_expiry_instant (test_dispatch_hardening.SignedAssignm
 test_other_signing_key_cannot_verify (test_dispatch_hardening.SignedAssignmentTest.test_other_signing_key_cannot_verify) ... ok
 test_tampered_driver_or_shipment_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_driver_or_shipment_fails) ... ok
 test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_expiry_or_signature_fails) ... ok
+test_tampered_issued_at_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_issued_at_fails) ... ok
 test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies) ... ok
+test_expiry_and_stats (test_dispatch_operations.CacheTest.test_expiry_and_stats) ... ok
+test_keys_and_prefix_delete (test_dispatch_operations.CacheTest.test_keys_and_prefix_delete) ... ok
+test_advance_and_deadlines (test_dispatch_operations.ClockTest.test_advance_and_deadlines) ... ok
+test_rendering_helpers (test_dispatch_operations.ClockTest.test_rendering_helpers) ... ok
+test_defaults_match_route_card (test_dispatch_operations.ConfigTest.test_defaults_match_route_card) ... ok
+test_from_mapping_ignores_unknown_keys (test_dispatch_operations.ConfigTest.test_from_mapping_ignores_unknown_keys) ... ok
+test_invalid_settings_rejected (test_dispatch_operations.ConfigTest.test_invalid_settings_rejected) ... ok
+test_labels_and_codes (test_dispatch_operations.ErrorShapeTest.test_labels_and_codes) ... ok
+test_fixture_helpers (test_dispatch_operations.FixtureAndRetentionShapeTest.test_fixture_helpers) ... ok
+test_retention_reporting (test_dispatch_operations.FixtureAndRetentionShapeTest.test_retention_reporting) ... ok
+test_paging_and_csv (test_dispatch_operations.ManifestArithmeticTest.test_paging_and_csv) ... ok
+test_totals_reconcile (test_dispatch_operations.ManifestArithmeticTest.test_totals_reconcile) ... ok
+test_identifier_cleaning (test_dispatch_operations.ModelTest.test_identifier_cleaning) ... ok
+test_shipment_record_round_trip (test_dispatch_operations.ModelTest.test_shipment_record_round_trip) ... ok
+test_status_flow (test_dispatch_operations.ModelTest.test_status_flow) ... ok
+test_in_memory_tables (test_dispatch_operations.RepositoryShapeTest.test_in_memory_tables) ... ok
+test_sql_builders_are_parameterized (test_dispatch_operations.RepositoryShapeTest.test_sql_builders_are_parameterized) ... ok
+test_load_and_grouping (test_dispatch_operations.RoutePlannerTest.test_load_and_grouping) ... ok
+test_sequence_and_estimate (test_dispatch_operations.RoutePlannerTest.test_sequence_and_estimate) ... ok
+test_zones_and_grid (test_dispatch_operations.RoutePlannerTest.test_zones_and_grid) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 0.298s
+Ran 70 tests in 2.088s
 
 OK

@@ -6,6 +6,7 @@ Evidence files:
 
 - `solution/reference.patch`
 - `tests/test_dispatch_hardening.py`
+- `checkpoints/m2/verify.sh`
 
 Behaviors frozen at this checkpoint:
 
@@ -13,3 +14,5 @@ Behaviors frozen at this checkpoint:
 - raw token absent from storage snapshot
 - tampered assignment fails verification
 - fifth failed login locks the account
+
+Replay with `bash checkpoints/m2/verify.sh`, which runs the staged selection in an isolated copy.

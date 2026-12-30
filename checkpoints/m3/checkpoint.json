@@ -4,7 +4,8 @@
   "status": "complete",
   "files": [
     "solution/alt_impl.patch",
-    "verification/run_neg_controls.py"
+    "verification/run_neg_controls.py",
+    "checkpoints/m3/verify.sh"
   ],
   "behaviors": [
     "export masks contact fields with exact totals",
@@ -12,5 +13,5 @@
     "purge skips legal hold records",
     "partial fixes are rejected"
   ],
-  "replay": "python3 verification/check_milestones.py"
+  "replay": "bash checkpoints/m3/verify.sh"
 }
