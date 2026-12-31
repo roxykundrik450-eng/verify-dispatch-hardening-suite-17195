@@ -4,7 +4,7 @@
   "survived": 0,
   "kill_rate": 1.0,
   "floor": 0.9,
-  "elapsed_seconds": 78.364,
+  "elapsed_seconds": 78.377,
   "mutants": [
     {
       "id": "MUT01",
@@ -14,7 +14,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.83
+      "elapsed_seconds": 1.835
     },
     {
       "id": "MUT02",
@@ -24,7 +24,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.817
+      "elapsed_seconds": 1.834
     },
     {
       "id": "MUT03",
@@ -34,7 +34,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.847
+      "elapsed_seconds": 1.843
     },
     {
       "id": "MUT04",
@@ -44,7 +44,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.846
+      "elapsed_seconds": 1.855
     },
     {
       "id": "MUT05",
@@ -54,7 +54,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.841
+      "elapsed_seconds": 1.84
     },
     {
       "id": "MUT06",
@@ -64,7 +64,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.833
+      "elapsed_seconds": 1.827
     },
     {
       "id": "MUT07",
@@ -74,7 +74,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.834
+      "elapsed_seconds": 1.831
     },
     {
       "id": "MUT08",
@@ -84,7 +84,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.832
+      "elapsed_seconds": 1.836
     },
     {
       "id": "MUT09",
@@ -94,7 +94,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.833
+      "elapsed_seconds": 1.83
     },
     {
       "id": "MUT10",
@@ -104,7 +104,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.856
+      "elapsed_seconds": 1.834
     },
     {
       "id": "MUT11",
@@ -114,7 +114,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.832
+      "elapsed_seconds": 1.838
     },
     {
       "id": "MUT12",
@@ -124,7 +124,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.835
+      "elapsed_seconds": 1.823
     },
     {
       "id": "MUT13",
@@ -134,7 +134,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.837
+      "elapsed_seconds": 1.827
     },
     {
       "id": "MUT14",
@@ -144,7 +144,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 1.814
+      "elapsed_seconds": 1.843
     },
     {
       "id": "MUT15",
@@ -154,7 +154,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 1.838
+      "elapsed_seconds": 1.832
     },
     {
       "id": "MUT16",
@@ -164,7 +164,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 40,
-      "elapsed_seconds": 0.806
+      "elapsed_seconds": 0.787
     },
     {
       "id": "MUT17",
@@ -174,7 +174,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.834
+      "elapsed_seconds": 1.838
     },
     {
       "id": "MUT18",
@@ -184,7 +184,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.833
+      "elapsed_seconds": 1.837
     },
     {
       "id": "MUT19",
@@ -194,7 +194,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.909
+      "elapsed_seconds": 1.84
     },
     {
       "id": "MUT20",
@@ -204,7 +204,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.841
+      "elapsed_seconds": 1.838
     },
     {
       "id": "MUT21",
@@ -214,7 +214,7 @@
       "exit_code": 1,
       "failures": 0,
       "errors": 1,
-      "elapsed_seconds": 1.884
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT22",
@@ -224,7 +224,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 1.883
+      "elapsed_seconds": 1.854
     },
     {
       "id": "MUT23",
@@ -234,7 +234,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.827
+      "elapsed_seconds": 1.839
     },
     {
       "id": "MUT24",
@@ -244,7 +244,7 @@
       "exit_code": 1,
       "failures": 5,
       "errors": 0,
-      "elapsed_seconds": 1.833
+      "elapsed_seconds": 1.836
     },
     {
       "id": "MUT25",
@@ -254,7 +254,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.835
+      "elapsed_seconds": 1.872
     },
     {
       "id": "MUT26",
@@ -264,7 +264,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.826
+      "elapsed_seconds": 1.843
     },
     {
       "id": "MUT27",
@@ -274,7 +274,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.778
+      "elapsed_seconds": 1.782
     },
     {
       "id": "MUT28",
@@ -284,7 +284,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.848
+      "elapsed_seconds": 1.849
     },
     {
       "id": "MUT29",
@@ -294,7 +294,7 @@
       "exit_code": 1,
       "failures": 7,
       "errors": 0,
-      "elapsed_seconds": 1.858
+      "elapsed_seconds": 1.835
     },
     {
       "id": "MUT30",
@@ -304,7 +304,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.825
+      "elapsed_seconds": 1.846
     },
     {
       "id": "MUT31",
@@ -314,7 +314,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 1.842
+      "elapsed_seconds": 1.843
     },
     {
       "id": "MUT32",
@@ -324,7 +324,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.824
+      "elapsed_seconds": 1.869
     },
     {
       "id": "MUT33",
@@ -334,7 +334,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.832
+      "elapsed_seconds": 1.854
     },
     {
       "id": "MUT34",
@@ -344,7 +344,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.826
+      "elapsed_seconds": 1.864
     },
     {
       "id": "MUT35",
@@ -354,7 +354,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.844
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT36",
@@ -364,7 +364,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 1.842
+      "elapsed_seconds": 1.821
     },
     {
       "id": "MUT37",
@@ -374,7 +374,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 1.839
+      "elapsed_seconds": 1.852
     },
     {
       "id": "MUT38",
@@ -384,7 +384,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 1.83
+      "elapsed_seconds": 1.852
     },
     {
       "id": "MUT39",
@@ -394,7 +394,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 1.842
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT40",
@@ -404,7 +404,7 @@
       "exit_code": 1,
       "failures": 0,
       "errors": 47,
-      "elapsed_seconds": 0.772
+      "elapsed_seconds": 0.792
     },
     {
       "id": "MUT41",
@@ -414,7 +414,7 @@
       "exit_code": 1,
       "failures": 6,
       "errors": 0,
-      "elapsed_seconds": 1.84
+      "elapsed_seconds": 1.85
     },
     {
       "id": "MUT42",
@@ -424,7 +424,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 1,
-      "elapsed_seconds": 1.843
+      "elapsed_seconds": 1.842
     },
     {
       "id": "MUT43",
@@ -444,7 +444,7 @@
       "exit_code": 1,
       "failures": 0,
       "errors": 40,
-      "elapsed_seconds": 0.814
+      "elapsed_seconds": 0.804
     }
   ]
 }

@@ -1,5 +1,5 @@
 Untouched starter against behavior suite (must fail)
-ran=80 failures=26 errors=0 exit_code=1 elapsed_seconds=1.765
+ran=80 failures=26 errors=0 exit_code=1 elapsed_seconds=1.804
 
 test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
 test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
@@ -86,7 +86,7 @@ test_real_driver_wiring_is_present (test_platform_runtime.PlatformRuntimeTest.te
 FAIL: test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_deleted_entry_breaks_chain)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 352, in test_deleted_entry_breaks_chain
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 352, in test_deleted_entry_breaks_chain
     self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
 AssertionError: True is not false
 
@@ -94,7 +94,7 @@ AssertionError: True is not false
 FAIL: test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 344, in test_edited_action_breaks_chain
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 344, in test_edited_action_breaks_chain
     self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
 AssertionError: True is not false
 
@@ -102,7 +102,7 @@ AssertionError: True is not false
 FAIL: test_edited_prev_hash_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_prev_hash_breaks_chain)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 348, in test_edited_prev_hash_breaks_chain
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 348, in test_edited_prev_hash_breaks_chain
     self.assertFalse(self.svc.verify_audit_chain(self.tok["aud"]))
 AssertionError: True is not false
 
@@ -110,7 +110,7 @@ AssertionError: True is not false
 FAIL: test_assignment_with_missing_fields_fails (test_dispatch_hardening.BoundaryAndLegacyTest.test_assignment_with_missing_fields_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 469, in test_assignment_with_missing_fields_fails
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 469, in test_assignment_with_missing_fields_fails
     self.assertFalse(svc.verify_assignment(broken), field_name)
 AssertionError: True is not false : shipment_id
 
@@ -118,7 +118,7 @@ AssertionError: True is not false : shipment_id
 FAIL: test_audit_actor_and_subject_tamper_detected (test_dispatch_hardening.BoundaryAndLegacyTest.test_audit_actor_and_subject_tamper_detected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 478, in test_audit_actor_and_subject_tamper_detected
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 478, in test_audit_actor_and_subject_tamper_detected
     self.assertFalse(svc.verify_audit_chain(tok["aud"]))
 AssertionError: True is not false
 
@@ -126,7 +126,7 @@ AssertionError: True is not false
 FAIL: test_driver_cannot_read_unassigned_shipment (test_dispatch_hardening.BoundaryAndLegacyTest.test_driver_cannot_read_unassigned_shipment)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 427, in test_driver_cannot_read_unassigned_shipment
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 427, in test_driver_cannot_read_unassigned_shipment
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -134,7 +134,7 @@ AssertionError: AuthError not raised
 FAIL: test_expired_session_rejected_on_legacy_routes (test_dispatch_hardening.BoundaryAndLegacyTest.test_expired_session_rejected_on_legacy_routes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 419, in test_expired_session_rejected_on_legacy_routes
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 419, in test_expired_session_rejected_on_legacy_routes
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -142,7 +142,7 @@ AssertionError: AuthError not raised
 FAIL: test_lock_does_not_extend_on_refused_attempts (test_dispatch_hardening.BoundaryAndLegacyTest.test_lock_does_not_extend_on_refused_attempts)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 456, in test_lock_does_not_extend_on_refused_attempts
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 456, in test_lock_does_not_extend_on_refused_attempts
     with self.assertRaises(RateLimitedError):
 AssertionError: RateLimitedError not raised
 
@@ -150,7 +150,7 @@ AssertionError: RateLimitedError not raised
 FAIL: test_unknown_token_with_claimed_role_rejected_on_legacy (test_dispatch_hardening.BoundaryAndLegacyTest.test_unknown_token_with_claimed_role_rejected_on_legacy)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 400, in test_unknown_token_with_claimed_role_rejected_on_legacy
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 400, in test_unknown_token_with_claimed_role_rejected_on_legacy
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -158,7 +158,7 @@ AssertionError: AuthError not raised
 FAIL: test_export_masks_contact_fields (test_dispatch_hardening.ExportMaskingTest.test_export_masks_contact_fields)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 296, in test_export_masks_contact_fields
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 296, in test_export_masks_contact_fields
     self.assertNotIn(PHONE, blob)
 AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_id': 'SHP-1', 'driver_id': 'drv-a', 'status': 'assigned', 'weight_kg': 12.5, 'price_cents': 7300, 'phone': '+1-555-0100-4242', 'address': '44 Depot Row, Example City'}, {'shipment_id': 'SHP-2', 'driver_id': None, 'status': 'created', 'weight_kg': 0.25, 'price_cents': 199, 'phone': '+1-555-0100-9876', 'address': '9 Quarry Road, Example City'}], 'totals': {'count': 2, 'total_weight_kg': 12.75, 'total_price_cents': 7499}}"
 
@@ -166,7 +166,7 @@ AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_i
 FAIL: test_legacy_export_masks_too (test_dispatch_hardening.ExportMaskingTest.test_legacy_export_masks_too)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 317, in test_legacy_export_masks_too
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 317, in test_legacy_export_masks_too
     self.assertNotIn(PHONE, repr(manifest))
 AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_id': 'SHP-1', 'driver_id': 'drv-a', 'status': 'assigned', 'weight_kg': 12.5, 'price_cents': 7300, 'phone': '+1-555-0100-4242', 'address': '44 Depot Row, Example City'}, {'shipment_id': 'SHP-2', 'driver_id': None, 'status': 'created', 'weight_kg': 0.25, 'price_cents': 199, 'phone': '+1-555-0100-9876', 'address': '9 Quarry Road, Example City'}], 'totals': {'count': 2, 'total_weight_kg': 12.75, 'total_price_cents': 7499}}"
 
@@ -174,7 +174,7 @@ AssertionError: '+1-555-0100-4242' unexpectedly found in "{'rows': [{'shipment_i
 FAIL: test_purge_keeps_totals_and_is_idempotent (test_dispatch_hardening.RetentionPurgeTest.test_purge_keeps_totals_and_is_idempotent)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 385, in test_purge_keeps_totals_and_is_idempotent
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 385, in test_purge_keeps_totals_and_is_idempotent
     self.assertEqual(second["skipped_legal_hold"], 1)
 AssertionError: 0 != 1
 
@@ -182,7 +182,7 @@ AssertionError: 0 != 1
 FAIL: test_purge_removes_expired_fields_and_skips_legal_hold (test_dispatch_hardening.RetentionPurgeTest.test_purge_removes_expired_fields_and_skips_legal_hold)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 367, in test_purge_removes_expired_fields_and_skips_legal_hold
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 367, in test_purge_removes_expired_fields_and_skips_legal_hold
     self.assertEqual(result["purged"], 1)
 AssertionError: 2 != 1
 
@@ -190,7 +190,7 @@ AssertionError: 2 != 1
 FAIL: test_claimed_role_never_widens_access (test_dispatch_hardening.RoleCheckTest.test_claimed_role_never_widens_access)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 138, in test_claimed_role_never_widens_access
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 138, in test_claimed_role_never_widens_access
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -198,7 +198,7 @@ AssertionError: AuthError not raised
 FAIL: test_driver_reads_only_own_assignments (test_dispatch_hardening.RoleCheckTest.test_driver_reads_only_own_assignments)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 115, in test_driver_reads_only_own_assignments
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 115, in test_driver_reads_only_own_assignments
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -206,7 +206,7 @@ AssertionError: AuthError not raised
 FAIL: test_legacy_routes_enforce_same_roles (test_dispatch_hardening.RoleCheckTest.test_legacy_routes_enforce_same_roles)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 169, in test_legacy_routes_enforce_same_roles
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 169, in test_legacy_routes_enforce_same_roles
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -214,7 +214,7 @@ AssertionError: AuthError not raised
 FAIL: test_unknown_token_rejected_everywhere (test_dispatch_hardening.RoleCheckTest.test_unknown_token_rejected_everywhere)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 157, in test_unknown_token_rejected_everywhere
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 157, in test_unknown_token_rejected_everywhere
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -222,7 +222,7 @@ AssertionError: AuthError not raised
 FAIL: test_five_failures_lock_account_for_fifteen_minutes (test_dispatch_hardening.SessionAndLoginTest.test_five_failures_lock_account_for_fifteen_minutes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 217, in test_five_failures_lock_account_for_fifteen_minutes
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 217, in test_five_failures_lock_account_for_fifteen_minutes
     with self.assertRaises(RateLimitedError):
 AssertionError: RateLimitedError not raised
 
@@ -230,15 +230,15 @@ AssertionError: RateLimitedError not raised
 FAIL: test_raw_token_and_password_not_in_storage (test_dispatch_hardening.SessionAndLoginTest.test_raw_token_and_password_not_in_storage)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 181, in test_raw_token_and_password_not_in_storage
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 181, in test_raw_token_and_password_not_in_storage
     self.assertNotIn(tok["disp"], snapshot)
-AssertionError: 'DqkoSttatEGeE3jI7UA4fvvGIZlUTn_2qFLqvkyGPeM' unexpectedly found in "{'session_keys': ['DqkoSttatEGeE3jI7UA4fvvGIZlUTn_2qFLqvkyGPeM', 'QCGket5-1xLaP2eLT_m2mH7l6ou2jELpJRBMOnqWiu4', 'gr7NlztV7XcmFeiJ6NSzTD1d7XMsC6q7ZOKWZ72IJvA', 'qxeLqrkc_JegsT4_BGyM9ONyBwEUytNwqB8l6SxNwv8'], 'users': [{'user_id': 'disp', 'role': 'dispatcher', 'password': 'disp-password'}, {'user_id': 'drv-a', 'role': 'driver', 'password': 'driver-a-password'}, {'user_id': 'drv-b', 'role': 'driver', 'password': 'driver-b-password'}, {'user_id': 'aud', 'role': 'auditor', 'password': 'auditor-password'}], 'audit': []}"
+AssertionError: 'u2GsJbrThFnkxV7VWeB04Cyowtp99XwCMThuHzKcvp4' unexpectedly found in "{'session_keys': ['CCIYS8vb9rLQkaP8Ji7cogkupt1ozwefvvmI5-ZGyzc', 'IAQeQ1l3Bf93uKYGu0HVM6vydtgCrlsGN48wMQCmpfk', 'Yx5zE-9KtNZNeAiTJ2ymwuxdQKF56ZhWyDntv_X4-q4', 'u2GsJbrThFnkxV7VWeB04Cyowtp99XwCMThuHzKcvp4'], 'users': [{'user_id': 'disp', 'role': 'dispatcher', 'password': 'disp-password'}, {'user_id': 'drv-a', 'role': 'driver', 'password': 'driver-a-password'}, {'user_id': 'drv-b', 'role': 'driver', 'password': 'driver-b-password'}, {'user_id': 'aud', 'role': 'auditor', 'password': 'auditor-password'}], 'audit': []}"
 
 ======================================================================
 FAIL: test_session_expires_after_eight_hours (test_dispatch_hardening.SessionAndLoginTest.test_session_expires_after_eight_hours)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 202, in test_session_expires_after_eight_hours
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 202, in test_session_expires_after_eight_hours
     with self.assertRaises(AuthError):
 AssertionError: AuthError not raised
 
@@ -246,7 +246,7 @@ AssertionError: AuthError not raised
 FAIL: test_assignment_expires_at_expiry_instant (test_dispatch_hardening.SignedAssignmentTest.test_assignment_expires_at_expiry_instant)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 276, in test_assignment_expires_at_expiry_instant
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 276, in test_assignment_expires_at_expiry_instant
     self.assertFalse(self.svc.verify_assignment(self.assignment))
 AssertionError: True is not false
 
@@ -254,7 +254,7 @@ AssertionError: True is not false
 FAIL: test_other_signing_key_cannot_verify (test_dispatch_hardening.SignedAssignmentTest.test_other_signing_key_cannot_verify)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 280, in test_other_signing_key_cannot_verify
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 280, in test_other_signing_key_cannot_verify
     self.assertFalse(other.verify_assignment(self.assignment))
 AssertionError: True is not false
 
@@ -262,7 +262,7 @@ AssertionError: True is not false
 FAIL: test_tampered_driver_or_shipment_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_driver_or_shipment_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 258, in test_tampered_driver_or_shipment_fails
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 258, in test_tampered_driver_or_shipment_fails
     self.assertFalse(self.svc.verify_assignment(forged))
 AssertionError: True is not false
 
@@ -270,7 +270,7 @@ AssertionError: True is not false
 FAIL: test_tampered_expiry_or_signature_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_expiry_or_signature_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 268, in test_tampered_expiry_or_signature_fails
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 268, in test_tampered_expiry_or_signature_fails
     self.assertFalse(self.svc.verify_assignment(forged))
 AssertionError: True is not false
 
@@ -278,7 +278,7 @@ AssertionError: True is not false
 FAIL: test_tampered_issued_at_fails (test_dispatch_hardening.SignedAssignmentTest.test_tampered_issued_at_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 264, in test_tampered_issued_at_fails
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 264, in test_tampered_issued_at_fails
     self.assertFalse(self.svc.verify_assignment(forged))
 AssertionError: True is not false
 
@@ -286,11 +286,11 @@ AssertionError: True is not false
 FAIL: test_valid_assignment_verifies (test_dispatch_hardening.SignedAssignmentTest.test_valid_assignment_verifies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/dispatch-hardening-4u54u_h6/repo/tests/test_dispatch_hardening.py", line 254, in test_valid_assignment_verifies
+  File "/tmp/dispatch-hardening-3czyy39c/repo/tests/test_dispatch_hardening.py", line 254, in test_valid_assignment_verifies
     self.assertNotEqual(self.assignment["signature"], "unsigned")
 AssertionError: 'unsigned' == 'unsigned'
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.651s
+Ran 80 tests in 1.669s
 
 FAILED (failures=26, skipped=3)

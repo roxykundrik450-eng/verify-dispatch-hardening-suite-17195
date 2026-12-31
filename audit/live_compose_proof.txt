@@ -1,0 +1,124 @@
+# Live Docker Verification Proof (#17195 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'dispatch_hardening', 'entries': ['cli', 'config', 'errors', 'http_service', 'service'], 'total_modules': 20, 'reachable_count': 20, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.379
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+dex', 'key': 'dispatch:manifest:example-city-depot', 'ping': True, 'probe_deleted': 1, 'totals': {'count': 5, 'total_price_cents': 37419, 'total_weight_kg': 96.084}, 'ttl_seconds': 300}, 'totals': {'count': 5, 'total_price_cents': 37419, 'total_weight_kg': 96.084}}}
+
+----------------------------------------------------------------------
+Ran 80 tests in 23.974s
+
+FAILED (failures=28)
+--- STDOUT ---
+ requirements.lock /app/requirements.lock
+#11 CACHED
+
+#12 [4/8] RUN pip install --no-cache-dir -r requirements.lock
+#12 CACHED
+
+#13 [8/8] COPY instruction.md /app/instruction.md
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers 0.0s done
+#14 exporting manifest sha256:9bed0634f95cb6ae082bde1a6c799ca4b84a90ad7e7125a3f6ac7c1fe2a2d368 done
+#14 exporting config sha256:6e06e2ffa0046cbda630e2f76cc2fe02e5c05c5eaa9a44944bae228bf0e3001d 0.0s done
+#14 exporting attestation manifest sha256:6c7cca6952749dc40eac5f42f20a90864bd272bc82bf5115e1980de1bfbe9928 0.0s done
+#14 exporting manifest list sha256:1312c05b91bdb07d2c5d75e9d644a45035475d6b55aea56652dae8a2d4d68552
+#14 exporting manifest list sha256:1312c05b91bdb07d2c5d75e9d644a45035475d6b55aea56652dae8a2d4d68552 0.0s done
+#14 naming to docker.io/library/verify-dispatch-hardening-suite:verify done
+#14 unpacking to docker.io/library/verify-dispatch-hardening-suite:verify done
+#14 DONE 0.2s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+13
+32
+- live_redis_proof:
+2
+total_commands_processed:107
+keyspace_hits:16
+keyspace_misses:1
+- tail:
+tes_every_module) ... ok
+test_no_duplicate_files_and_single_sql_home (test_platform_runtime.PlatformRuntimeTest.test_no_duplicate_files_and_single_sql_home) ... ok
+test_real_driver_wiring_is_present (test_platform_runtime.PlatformRuntimeTest.test_real_driver_wiring_is_present) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 30.792s
+
+OK
+--- STDOUT ---
+ CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:b0416df7706031ef7adbf760168d57a1ce09dd0fbe69440463f45c654c972733 0.0s done
+#14 exporting config sha256:b54df02daf429f2c8c6e4b9b61ff5156f0603cdb518e8ca59c192da46f6e0d98 done
+#14 exporting attestation manifest sha256:843a0122010254f6511bfd2ef355edebec24b608e049c08b7392d221909288e7
+#14 exporting attestation manifest sha256:843a0122010254f6511bfd2ef355edebec24b608e049c08b7392d221909288e7 0.2s done
+#14 exporting manifest list sha256:91caf9bbea909dc5b674384232b529815801e7c60e1dab7e5f5ed90bbd7f5fd4
+#14 exporting manifest list sha256:91caf9bbea909dc5b674384232b529815801e7c60e1dab7e5f5ed90bbd7f5fd4 0.1s done
+#14 naming to docker.io/library/verify-dispatch-hardening-suite:verify done
+#14 unpacking to docker.io/library/verify-dispatch-hardening-suite:verify
+#14 unpacking to docker.io/library/verify-dispatch-hardening-suite:verify 0.3s done
+#14 DONE 1.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+tes_every_module) ... ok
+test_no_duplicate_files_and_single_sql_home (test_platform_runtime.PlatformRuntimeTest.test_no_duplicate_files_and_single_sql_home) ... ok
+test_real_driver_wiring_is_present (test_platform_runtime.PlatformRuntimeTest.test_real_driver_wiring_is_present) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 55.189s
+
+OK
+--- STDOUT ---
+.lock
+#8 CACHED
+
+#9 [4/8] RUN pip install --no-cache-dir -r requirements.lock
+#9 CACHED
+
+#10 [5/8] COPY src/ /app/src/
+#10 CACHED
+
+#11 [6/8] COPY db/init/ /app/db/init/
+#11 CACHED
+
+#12 [7/8] COPY fixtures/ /app/fixtures/
+#12 CACHED
+
+#13 [8/8] COPY instruction.md /app/instruction.md
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:84bb82d0efaad6effd106bfa9957ca21b53a66a1a36cd6e5065470620c195478 done
+#14 exporting config sha256:0c6df95784779c4956159a025093bd1bb2faf8308729a9e5e103e021af470e1d done
+#14 exporting attestation manifest sha256:9039bf3bc0853a08b43cbaaab86659f9b6d544ba20bade160b497e0318e98caf 0.0s done
+#14 exporting manifest list sha256:a0ed3eefa5202aaa9d91ab349374003b8a0f827cf9b45d25df65f3abda21ebd8 0.0s done
+#14 naming to docker.io/library/verify-dispatch-hardening-suite:verify done
+#14 unpacking to docker.io/library/verify-dispatch-hardening-suite:verify 0.0s done
+#14 DONE 0.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
