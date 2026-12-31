@@ -55,7 +55,7 @@ dependency file.
 ## Reproduction
 
 Build the image with `docker compose build`, run the live suite with
-`docker compose run --rm verify`, or skip Docker and run
+`docker compose run --rm verify` for live acceptance, or run
 `verification/run_all.sh` with any Python 3.12 interpreter for the
 offline contrast. The compose path needs the pinned images and the
 pinned Python packages available at build time.

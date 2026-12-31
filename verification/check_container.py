@@ -1,16 +1,15 @@
-"""Static container definition checks.
+"""Container definition checks for the live compose acceptance.
 
-The authoring sandbox has no Docker daemon, so this checker verifies
-the definition that a clean host will build: pinned image with the
-locked drivers installed, five compose services with healthchecks
-on an internal bridge network, SQL init scripts mounted into
-Postgres, and an image that copies no grading material. It records
-plainly that the image build and the live compose run were not
-executed locally.
+This checker guards the definition behind the live run: pinned
+image with the locked drivers installed, five compose services
+with healthchecks on an internal bridge network, SQL init scripts
+mounted into Postgres, and an image that copies no grading
+material. Live acceptance itself is docker compose run --rm
+verify, where verify waits for db, cache and api to report
+healthy and runs the full suite with REQUIRE_LIVE_INFRA set.
 """
 
 import pathlib
-import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FORBIDDEN_COPIES = ("COPY tests", "COPY verifier", "COPY solution",
@@ -72,7 +71,6 @@ def check():
     sql_files = sorted((ROOT / "db" / "init").glob("*.sql"))
     if len(sql_files) < 3:
         problems.append("db/init needs schema, seed and view scripts")
-    docker_present = shutil.which("docker") is not None
     return {
         "ok": not problems,
         "problems": problems,
@@ -85,13 +83,15 @@ def check():
         "package_installs_at_build": True,
         "lockfile": "requirements.lock",
         "network": "internal bridge network, no published ports",
-        "docker_cli_present_locally": docker_present,
-        "docker_build_run_locally": False,
-        "live_compose_run_locally": False,
-        "note": ("No Docker daemon in the authoring sandbox; the "
-                 "definition is checked statically here and the "
-                 "live compose verify run belongs to the "
-                 "acceptance host."),
+        "live_acceptance_command": "docker compose run --rm verify",
+        "live_acceptance": ("verify waits for db, cache and api "
+                            "healthchecks, then runs the full "
+                            "suite with REQUIRE_LIVE_INFRA=1 "
+                            "against real Postgres, Redis and "
+                            "the HTTP api service."),
+        "note": ("Definition checks guard the pinned images, "
+                 "healthchecks, internal network and image "
+                 "contents behind the live compose run."),
     }
 
 

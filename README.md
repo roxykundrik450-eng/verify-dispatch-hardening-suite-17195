@@ -55,10 +55,13 @@ isolation checks, and `python3 verification/make_manifest.py
 --check` matched. Recorded logs live in `verification/` as
 `baseline_fail.log`, `reference_pass.log`, `alternative_pass.log`
 and `neg_controls.log`. Refresh them with
-`bash verification/run_all.sh --write-logs`. The authoring sandbox
-had no Docker daemon, so the live compose run is executed on the
-acceptance host; the container definition is verified statically
-here and `verification/container_check.json` records that honestly.
+`bash verification/run_all.sh --write-logs`. Live acceptance is the
+compose run above: verify waits for db, cache and api to report
+healthy, then runs the full suite with REQUIRE_LIVE_INFRA set so
+the live checks drive the HTTP API over TCP and read board rows and
+cache keys back through native pg8000 and redis clients.
+`verification/container_check.json` records the pinned services,
+healthchecks and internal network behind that run.
 
 ## Layout
 

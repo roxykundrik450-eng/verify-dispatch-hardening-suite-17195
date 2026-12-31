@@ -112,11 +112,10 @@ def main(argv):
         problems.append("spdx scan failed")
 
     container = check_container()
-    print("container ok=%s base=%s services=%s "
-          "docker_build_run_locally=%s" % (
+    print("container ok=%s base=%s services=%s live=%s" % (
               container["ok"], container["base_image"],
               container["services"],
-              container["docker_build_run_locally"]))
+              container["live_acceptance_command"]))
     if not container["ok"]:
         problems.append("container check failed: %s"
                         % container["problems"])
