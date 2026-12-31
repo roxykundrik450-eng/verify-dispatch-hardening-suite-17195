@@ -39,23 +39,33 @@ def run_tests(repo):
     env = dict(os.environ)
     env["PYTHONPATH"] = str(repo / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    for name in ("REQUIRE_LIVE_INFRA", "PGHOST", "REDIS_HOST",
+                 "API_BASE_URL"):
+        env.pop(name, None)
     started = time.monotonic()
     result = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
         cwd=repo, env=env, capture_output=True, text=True, timeout=300)
     elapsed = round(time.monotonic() - started, 3)
     output = result.stdout + result.stderr
     ran_match = re.search(r"Ran (\d+) tests", output)
-    fail_match = re.search(r"FAILED \(failures=(\d+)(?:, errors=(\d+))?\)", output)
     ran = int(ran_match.group(1)) if ran_match else 0
-    failures = int(fail_match.group(1)) if fail_match else 0
-    errors = int(fail_match.group(2) or 0) if fail_match else 0
+
+    def _count(label):
+        match = re.search(r"FAILED \([^)]*%s=(\d+)" % label, output)
+        return int(match.group(1)) if match else 0
+
+    failures = _count("failures")
+    errors = _count("errors")
+    skipped_match = re.search(r"skipped=(\d+)", output)
+    skipped = int(skipped_match.group(1)) if skipped_match else 0
     return {
         "exit_code": result.returncode,
         "output": output,
         "ran": ran,
         "failures": failures,
         "errors": errors,
+        "skipped": skipped,
         "elapsed_seconds": elapsed,
     }
 

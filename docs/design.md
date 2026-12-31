@@ -33,8 +33,12 @@ private and still be wrong for reconciliation. The audit chain is
 checked by tampering with copies of real entries, so a chain that
 only verifies itself cosmetically does not survive.
 
-The deployment shape mirrors the desk: Postgres holds the reporting
-mirror of the board tables, Redis holds short lived board summaries,
-and the solve service runs on the same internal network. The Python
-runtime stays standard library only; the repository and cache modules
-own the SQL and key shapes so the two sides cannot drift apart.
+The deployment shape mirrors the desk: Postgres holds the board
+tables, Redis holds short lived board summaries with a TTL, and the
+api service exposes the board over HTTP on the same internal
+network. The repository module connects through the pg8000 DB-API
+driver and the cache module through the redis-py client whenever
+PGHOST and REDIS_HOST are configured, so the live integration checks
+read back real rows and real keys. The HTTP handlers resolve the
+service operation at request time, which keeps the hardened code in
+the workspace tree as the code that answers.

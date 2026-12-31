@@ -27,7 +27,7 @@
     },
     {
       "id": "M4",
-      "title": "Mutation run, isolated replay, anti-cheat audit, packaging",
+      "title": "Mutation run, live integration, anti-cheat audit, packaging",
       "depends_on": [
         "M3"
       ],

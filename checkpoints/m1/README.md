@@ -4,7 +4,7 @@ Fixtures, starter modules and characterization. Status complete.
 
 Evidence files:
 
-- `environment/fixtures/dispatch_seed.json`
+- `fixtures/dispatch_seed.json`
 - `src/dispatch_hardening/service.py`
 - `src/dispatch_hardening/fixtures.py`
 - `db/init/001_schema.sql`

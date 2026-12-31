@@ -7,6 +7,8 @@ contact fields. Each concern lives in its own module; this class is
 the wiring that keeps the public method signatures stable.
 """
 
+import os
+
 from . import legacy_endpoints
 from .assignment_signer import AssignmentSigner
 from .audit_chain import AuditChain
@@ -18,11 +20,16 @@ from .auth_rbac import (
 from .clock import VirtualClock
 from .config import default_config
 from .errors import AuthError, RateLimitedError, ValidationError
+from .fixtures import synthetic_shipments
 from .manifest_exporter import build_manifest
 from .models import ROLES, STATUSES, ShipmentRecord, UserRecord
-from .pg_repository import InMemoryRepository
+from .pg_repository import (
+    InMemoryRepository, ping_postgres, save_board_live,
+)
 from .rate_limiter import LoginRateLimiter
-from .redis_cache import DeskCache, manifest_key
+from .redis_cache import (
+    DeskCache, manifest_key, ping_redis, publish_board_summary,
+)
 from .retention_policy import purge_shipments
 from .session_store import SessionStore, new_token
 
@@ -44,6 +51,9 @@ class DispatchService:
         self.signer = AssignmentSigner(signing_key)
         self.audit_chain = AuditChain()
         self.cache = DeskCache()
+        self.assignments = []
+        self._persisted_assignments = 0
+        self._persisted_audit = 0
 
     @property
     def now(self):
@@ -140,8 +150,10 @@ class DispatchService:
         issued_at = self.now
         expires_at = self.config.assignment_deadline(
             issued_at, ttl_seconds)
-        return self.signer.issue(shipment_id, driver_id,
+        slip = self.signer.issue(shipment_id, driver_id,
                                  issued_at, expires_at)
+        self.assignments.append(dict(slip))
+        return slip
 
     def assign(self, token, shipment_id, driver_id, ttl_seconds=3600,
                claimed_role=None):
@@ -238,3 +250,139 @@ class DispatchService:
             "users": [dict(u) for u in self.users.values()],
             "audit": self.audit_chain.rows(),
         }
+
+
+SEEDED_ACCOUNTS = (
+    ("dispatcher-1", "dispatcher", "dispatcher-pass"),
+    ("driver-1", "driver", "driver-pass"),
+    ("driver-2", "driver", "driver-pass"),
+    ("auditor-1", "auditor", "auditor-pass"),
+)
+
+_SHARED_SERVICE = None
+
+
+def seeded_service():
+    """Build the shared desk with synthetic staff and shipments."""
+    service = DispatchService()
+    for user_id, role, password in SEEDED_ACCOUNTS:
+        service.register_user(user_id, role, password)
+    token = service.login("dispatcher-1", "dispatcher-pass")
+    for row in synthetic_shipments(seed=17195, count=4):
+        service.create_shipment(token, **row)
+    service.logout(token)
+    return service
+
+
+def shared_service():
+    """Return the process wide seeded desk, building it once."""
+    global _SHARED_SERVICE
+    if _SHARED_SERVICE is None:
+        _SHARED_SERVICE = seeded_service()
+    return _SHARED_SERVICE
+
+
+def health_probe(env=None):
+    """Report live Postgres and Redis reachability for /health.
+
+    When PGHOST or REDIS_HOST is configured the probe runs a real
+    SELECT 1 through pg8000 and a real PING through redis-py. With
+    no server configured the field reads not_configured, which is
+    the offline unit run shape.
+    """
+    source = os.environ if env is None else env
+    report = {"status": "ok", "postgres": "not_configured",
+              "redis": "not_configured"}
+    if source.get("PGHOST"):
+        try:
+            report["postgres"] = "ok" if ping_postgres(source) \
+                else "error"
+        except Exception:
+            report["postgres"] = "error"
+    if source.get("REDIS_HOST"):
+        try:
+            report["redis"] = "ok" if ping_redis(source) else "error"
+        except Exception:
+            report["redis"] = "error"
+    if "error" in (report["postgres"], report["redis"]):
+        report["status"] = "degraded"
+    return report
+
+
+def persist_board_snapshot(service, env=None):
+    """Persist the board to Postgres and Redis when configured.
+
+    Roster and shipment rows upsert, assignment slips and day book
+    entries append once each, and the manifest totals publish to
+    the cache. Offline runs report the memory backend and write
+    nothing anywhere.
+    """
+    source = os.environ if env is None else env
+    manifest = build_manifest(list(service.shipments.values()))
+    result = {"postgres": {"backend": "memory"},
+              "redis": {"backend": "memory"}}
+    if source.get("PGHOST"):
+        new_slips = service.assignments[
+            service._persisted_assignments:]
+        new_entries = service.audit_chain.entries[
+            service._persisted_audit:]
+        result["postgres"] = save_board_live(
+            [dict(u) for u in service.users.values()],
+            [dict(s) for s in service.shipments.values()],
+            [dict(slip) for slip in new_slips],
+            [dict(entry) for entry in new_entries],
+            env=source)
+        service._persisted_assignments = len(service.assignments)
+        service._persisted_audit = len(service.audit_chain.entries)
+    if source.get("REDIS_HOST"):
+        result["redis"] = publish_board_summary(
+            service.config.depot_name, manifest["totals"],
+            len(service.assignments), env=source)
+    result["totals"] = manifest["totals"]
+    return result
+
+
+def run_board_operation(payload, service=None):
+    """Run one HTTP board operation on the shared seeded desk.
+
+    The HTTP layer resolves this function at request time, so the
+    behavior answering a request is always the behavior in the
+    current workspace tree.
+    """
+    desk = service if service is not None else shared_service()
+    operation = payload.get("operation")
+    token = payload.get("token")
+    claimed = payload.get("claimed_role")
+    if operation == "login":
+        issued = desk.login(payload["user_id"], payload["password"])
+        return {"token": issued, "user_id": payload["user_id"]}
+    if operation == "shipments":
+        row = desk.create_shipment(
+            token, payload["shipment_id"], payload.get("phone"),
+            payload.get("address"), payload["weight_kg"],
+            payload["price_cents"],
+            legal_hold=bool(payload.get("legal_hold", False)),
+            personal_expires_at=payload.get("personal_expires_at"),
+            claimed_role=claimed)
+        return {"shipment": row,
+                "persistence": persist_board_snapshot(desk)}
+    if operation == "assign":
+        slip = desk.assign(
+            token, payload["shipment_id"], payload["driver_id"],
+            ttl_seconds=int(payload.get("ttl_seconds", 3600)),
+            claimed_role=claimed)
+        return {"assignment": slip,
+                "persistence": persist_board_snapshot(desk)}
+    if operation == "verify-assignment":
+        return {"valid": desk.verify_assignment(payload["assignment"])}
+    if operation == "export":
+        manifest = desk.export_manifest(token, claimed_role=claimed)
+        return {"manifest": manifest,
+                "persistence": persist_board_snapshot(desk)}
+    if operation == "audit":
+        entries = desk.audit_log(token, claimed_role=claimed)
+        return {"entries": entries,
+                "chain_valid": desk.verify_audit_chain(token)}
+    if operation == "health":
+        return health_probe()
+    raise ValidationError("unknown operation: %s" % operation)

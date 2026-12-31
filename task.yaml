@@ -1,11 +1,12 @@
 name: verify-dispatch-hardening-suite
-version: "1.0.0"
+version: "3.0.0"
 description: >-
   Harden a synthetic logistics dispatch service: session bound role checks
-  on every route including legacy ones, hashed session tokens, HMAC signed
+  on every route including legacy ones, hashed session tokens, signed
   driver assignments with expiry, masked manifest exports with exact
   reconciliation totals, a tamper evident audit hash chain, retention
-  purge that respects legal hold, and login rate limiting.
+  purge that respects legal hold, and login rate limiting, on real
+  Postgres, Redis and HTTP services.
 category: security-hardening
 domain: logistics-dispatch
 difficulty: hard
@@ -24,6 +25,7 @@ environment:
     - /solution
     - /checkpoints
     - /verification
+    - /audit
 instruction: instruction.md
 starter: src/dispatch_hardening
 solution:
@@ -31,16 +33,27 @@ solution:
   reference_patch: solution/reference.patch
   alternative_patch: solution/alt_impl.patch
 tests:
-  command: python3 -m unittest discover -s tests -v
+  command: python3 -B -m unittest discover -s tests -v
   behavior_suite: tests/test_dispatch_hardening.py
   anti_cheat_suite: tests/test_anti_cheat.py
+  live_suite: tests/test_live_integration.py
+  platform_suite: tests/test_platform_runtime.py
+services:
+  db: postgres:16.4-alpine
+  cache: redis:7.2-alpine
+  api: dispatch_hardening serve on port 8080
+  solve: starter source and fixtures only
+  verify: full suite with REQUIRE_LIVE_INFRA set
+drivers:
+  lockfile: requirements.lock
+  postgres: pg8000==1.31.2
+  redis: redis==5.2.1
 verification:
   entrypoint: verification/run_all.sh
   manifest: verification/SHA256SUMS
   mutation_report: verification/mutation_report.json
 milestones:
   dag: milestones/DAG.json
-  trace: milestones/trace.jsonl
   checkpoints:
     - checkpoints/m1
     - checkpoints/m2
@@ -52,7 +65,8 @@ acceptance_criteria:
   - Reference solution passes grading; empty submission fails.
   - Tests validated by mutation testing with a recorded report.
   - Milestone breakdown, dependency graph and per-milestone checkpoints.
-  - One model trial and anti-cheating audit recorded before delivery.
+  - Live integration checks against real Postgres, Redis and HTTP,
+    plus an anti-cheating audit recorded before delivery.
   - Source and licensing statement with AI training and evaluation grant.
 timeouts:
   agent_seconds: 14400

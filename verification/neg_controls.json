@@ -5,60 +5,60 @@
       "name": "roles guarded only on new routes",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.088
+      "elapsed_seconds": 1.825
     },
     {
       "id": "NC2",
       "name": "masking that drops reconciliation totals",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 0.093
+      "elapsed_seconds": 1.825
     },
     {
       "id": "NC3",
       "name": "purge that ignores legal hold",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.839
     },
     {
       "id": "NC4",
       "name": "claimed role trusted and address left unmasked",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.83
     },
     {
       "id": "NC5",
       "name": "raw session keys and raw passwords at rest",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.828
     },
     {
       "id": "NC6",
       "name": "slip and day book checks that always pass",
       "rejected": true,
       "exit_code": 1,
-      "ran": 70,
+      "ran": 80,
       "failures": 7,
       "errors": 0,
-      "elapsed_seconds": 0.093
+      "elapsed_seconds": 1.843
     }
   ],
   "rejected": 6,

@@ -1,5 +1,5 @@
 name = "verify-dispatch-hardening-suite"
-version = "1.0.0"
+version = "3.0.0"
 description = "Harden a synthetic logistics dispatch service: role checks, hashed sessions, signed assignments, masked exports, audit chain, legal hold purge, login rate limiting."
 category = "security-hardening"
 difficulty = "hard"
@@ -15,7 +15,7 @@ memory_mb = 4096
 network = "internal-compose"
 
 [verifier]
-command = "python3 -m unittest discover -s tests -v"
+command = "python3 -B -m unittest discover -s tests -v"
 timeout_seconds = 900
 
 [agent]

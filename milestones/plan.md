@@ -14,14 +14,12 @@ reconciliation totals, hash chained audit records, retention purge
 that skips legal hold, and the negative control set. Checkpoint:
 `checkpoints/m3`.
 
-M4 (10h) proves the package: mutation testing, an isolated replay,
-the anti-cheat audit, package shape gates, SPDX and container
-checks, logs and the checksum manifest. Checkpoint:
-`checkpoints/m4`.
+M4 (10h) proves the package: mutation testing, live integration
+checks against real Postgres, Redis and HTTP, the anti-cheat audit,
+package shape gates, SPDX and container checks, logs and the
+checksum manifest. Checkpoint: `checkpoints/m4`.
 
 Each checkpoint directory holds an executable `verify.sh` that runs
-its staged selection in an isolated copy. `trace.jsonl` records
-measured runs of those scripts: real timestamps, real elapsed
-milliseconds, and token figures estimated from the character counts
-of the files read and the output produced. Nothing in the trace is
-used by the grader.
+its staged selection in an isolated copy, redirects the output to a
+temporary file, and exits nonzero when the selection fails, so no
+pipeline can mask a failing checkpoint.

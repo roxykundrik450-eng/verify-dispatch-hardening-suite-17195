@@ -4,7 +4,7 @@
   "survived": 0,
   "kill_rate": 1.0,
   "floor": 0.9,
-  "elapsed_seconds": 4.89,
+  "elapsed_seconds": 78.364,
   "mutants": [
     {
       "id": "MUT01",
@@ -14,7 +14,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.83
     },
     {
       "id": "MUT02",
@@ -24,7 +24,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.817
     },
     {
       "id": "MUT03",
@@ -34,7 +34,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.847
     },
     {
       "id": "MUT04",
@@ -44,7 +44,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.846
     },
     {
       "id": "MUT05",
@@ -54,7 +54,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.841
     },
     {
       "id": "MUT06",
@@ -64,7 +64,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT07",
@@ -74,7 +74,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.101
+      "elapsed_seconds": 1.834
     },
     {
       "id": "MUT08",
@@ -84,7 +84,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.106
+      "elapsed_seconds": 1.832
     },
     {
       "id": "MUT09",
@@ -94,7 +94,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.095
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT10",
@@ -104,7 +104,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.856
     },
     {
       "id": "MUT11",
@@ -114,7 +114,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.089
+      "elapsed_seconds": 1.832
     },
     {
       "id": "MUT12",
@@ -124,7 +124,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.118
+      "elapsed_seconds": 1.835
     },
     {
       "id": "MUT13",
@@ -134,7 +134,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.124
+      "elapsed_seconds": 1.837
     },
     {
       "id": "MUT14",
@@ -144,7 +144,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.119
+      "elapsed_seconds": 1.814
     },
     {
       "id": "MUT15",
@@ -154,7 +154,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.158
+      "elapsed_seconds": 1.838
     },
     {
       "id": "MUT16",
@@ -163,8 +163,8 @@
       "killed": true,
       "exit_code": 1,
       "failures": 1,
-      "errors": 38,
-      "elapsed_seconds": 0.095
+      "errors": 40,
+      "elapsed_seconds": 0.806
     },
     {
       "id": "MUT17",
@@ -174,7 +174,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.834
     },
     {
       "id": "MUT18",
@@ -184,7 +184,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT19",
@@ -194,7 +194,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.127
+      "elapsed_seconds": 1.909
     },
     {
       "id": "MUT20",
@@ -204,7 +204,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.114
+      "elapsed_seconds": 1.841
     },
     {
       "id": "MUT21",
@@ -213,8 +213,8 @@
       "killed": true,
       "exit_code": 1,
       "failures": 0,
-      "errors": 0,
-      "elapsed_seconds": 0.104
+      "errors": 1,
+      "elapsed_seconds": 1.884
     },
     {
       "id": "MUT22",
@@ -224,7 +224,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 0.096
+      "elapsed_seconds": 1.883
     },
     {
       "id": "MUT23",
@@ -234,7 +234,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.827
     },
     {
       "id": "MUT24",
@@ -244,7 +244,7 @@
       "exit_code": 1,
       "failures": 5,
       "errors": 0,
-      "elapsed_seconds": 0.096
+      "elapsed_seconds": 1.833
     },
     {
       "id": "MUT25",
@@ -254,7 +254,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.835
     },
     {
       "id": "MUT26",
@@ -264,7 +264,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.826
     },
     {
       "id": "MUT27",
@@ -274,7 +274,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.089
+      "elapsed_seconds": 1.778
     },
     {
       "id": "MUT28",
@@ -284,7 +284,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.848
     },
     {
       "id": "MUT29",
@@ -292,9 +292,9 @@
       "file": "src/dispatch_hardening/manifest_exporter.py",
       "killed": true,
       "exit_code": 1,
-      "failures": 6,
+      "failures": 7,
       "errors": 0,
-      "elapsed_seconds": 0.093
+      "elapsed_seconds": 1.858
     },
     {
       "id": "MUT30",
@@ -304,7 +304,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.825
     },
     {
       "id": "MUT31",
@@ -314,7 +314,7 @@
       "exit_code": 1,
       "failures": 4,
       "errors": 0,
-      "elapsed_seconds": 0.094
+      "elapsed_seconds": 1.842
     },
     {
       "id": "MUT32",
@@ -324,7 +324,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.824
     },
     {
       "id": "MUT33",
@@ -334,7 +334,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.099
+      "elapsed_seconds": 1.832
     },
     {
       "id": "MUT34",
@@ -344,7 +344,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.09
+      "elapsed_seconds": 1.826
     },
     {
       "id": "MUT35",
@@ -354,7 +354,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.094
+      "elapsed_seconds": 1.844
     },
     {
       "id": "MUT36",
@@ -364,7 +364,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.842
     },
     {
       "id": "MUT37",
@@ -374,7 +374,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.839
     },
     {
       "id": "MUT38",
@@ -384,7 +384,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 0,
-      "elapsed_seconds": 0.093
+      "elapsed_seconds": 1.83
     },
     {
       "id": "MUT39",
@@ -394,7 +394,7 @@
       "exit_code": 1,
       "failures": 1,
       "errors": 0,
-      "elapsed_seconds": 0.091
+      "elapsed_seconds": 1.842
     },
     {
       "id": "MUT40",
@@ -403,8 +403,8 @@
       "killed": true,
       "exit_code": 1,
       "failures": 0,
-      "errors": 0,
-      "elapsed_seconds": 0.1
+      "errors": 47,
+      "elapsed_seconds": 0.772
     },
     {
       "id": "MUT41",
@@ -414,7 +414,7 @@
       "exit_code": 1,
       "failures": 6,
       "errors": 0,
-      "elapsed_seconds": 0.092
+      "elapsed_seconds": 1.84
     },
     {
       "id": "MUT42",
@@ -424,7 +424,7 @@
       "exit_code": 1,
       "failures": 2,
       "errors": 1,
-      "elapsed_seconds": 0.089
+      "elapsed_seconds": 1.843
     },
     {
       "id": "MUT43",
@@ -434,7 +434,7 @@
       "exit_code": 1,
       "failures": 3,
       "errors": 2,
-      "elapsed_seconds": 0.095
+      "elapsed_seconds": 1.836
     },
     {
       "id": "MUT44",
@@ -443,8 +443,8 @@
       "killed": true,
       "exit_code": 1,
       "failures": 0,
-      "errors": 0,
-      "elapsed_seconds": 0.094
+      "errors": 40,
+      "elapsed_seconds": 0.814
     }
   ]
 }

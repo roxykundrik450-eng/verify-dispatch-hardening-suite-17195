@@ -2,7 +2,9 @@
 
 Pure standard library: no version-control binary is needed, so this
 runs inside the minimal Python verification image as well as in a
-plain checkout. Run with --check to verify instead of rewriting.
+plain checkout. Run with --check to verify instead of rewriting, or
+--out-dir DIR to write the manifest into DIR without touching the
+recorded copy in the tree.
 """
 
 import hashlib
@@ -34,9 +36,12 @@ def _digest(rel):
     return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
 
 
-def rebuild():
+def rebuild(out_dir=None):
     entries = ["%s  %s" % (_digest(rel), rel) for rel in package_files()]
-    target = ROOT / MANIFEST_REL
+    if out_dir is None:
+        target = ROOT / MANIFEST_REL
+    else:
+        target = pathlib.Path(out_dir) / "SHA256SUMS"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(entries) + "\n", encoding="utf-8")
     return len(entries)
@@ -77,4 +82,12 @@ if __name__ == "__main__":
             print("FAIL: " + problem)
         print("sha256 manifest: %d files OK" % ok_count)
         raise SystemExit(1 if manifest_problems else 0)
-    print("manifest entries: %d" % rebuild())
+    out_dir = None
+    if "--out-dir" in sys.argv[1:]:
+        index = sys.argv.index("--out-dir")
+        if index + 1 >= len(sys.argv):
+            print("usage: make_manifest.py [--check] [--out-dir DIR]",
+                  file=sys.stderr)
+            raise SystemExit(2)
+        out_dir = sys.argv[index + 1]
+    print("manifest entries: %d" % rebuild(out_dir))

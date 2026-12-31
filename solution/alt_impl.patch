@@ -1,123 +1,201 @@
 diff --git a/src/dispatch_hardening/assignment_signer.py b/src/dispatch_hardening/assignment_signer.py
-index 6eb1802..dadb300 100644
+index 6eb1802..9faaa40 100644
 --- a/src/dispatch_hardening/assignment_signer.py
 +++ b/src/dispatch_hardening/assignment_signer.py
-@@ -6,6 +6,11 @@ board before waving a van through, and the signature field is printed
- on the slip for that comparison.
+@@ -1,14 +1,32 @@
+-"""Assignment slips handed to drivers at the depot gate.
++"""Gate slips sealed with a keyed BLAKE2 digest over JSON.
+ 
+-A slip names the shipment, the driver and the window in which the
+-pickup is expected. The gate clerk compares the slip against the
+-board before waving a van through, and the signature field is printed
+-on the slip for that comparison.
++Each slip is a small JSON document naming the parcel, the driver
++and the pickup window. The seal is computed over the canonical
++JSON encoding with the depot key mixed into the hash itself, and
++the gate recomputes the seal from the presented fields before it
++lets a van leave. A slip whose window has closed never verifies,
++whatever seal it carries.
  """
  
-+import base64
 +import hashlib
-+import hmac
 +import json
++import secrets
 +
  from .models import AssignmentRecord
  
  UNSIGNED_LABEL = "unsigned"
-@@ -26,7 +31,14 @@ class AssignmentSigner:
++SEAL_BYTES = 32
++
++
++def _canonical(shipment_id, driver_id, issued_at, expires_at):
++    document = {
++        "driver": str(driver_id),
++        "expires": int(expires_at),
++        "issued": int(issued_at),
++        "shipment": str(shipment_id),
++    }
++    return json.dumps(document, sort_keys=True,
++                      separators=(",", ":")).encode("utf-8")
  
-     def signature_for(self, shipment_id, driver_id, issued_at, expires_at):
+ 
+ class AssignmentSigner:
+@@ -21,12 +39,17 @@ class AssignmentSigner:
+ 
+     def material(self, shipment_id, driver_id, issued_at, expires_at):
+         """Return the canonical slip text used on the printed form."""
+-        return "|".join([str(shipment_id), str(driver_id),
+-                         str(int(issued_at)), str(int(expires_at))])
++        return _canonical(shipment_id, driver_id, issued_at,
++                          expires_at).decode("utf-8")
+ 
+-    def signature_for(self, shipment_id, driver_id, issued_at, expires_at):
++    def signature_for(self, shipment_id, driver_id, issued_at,
++                      expires_at):
          """Return the signature printed on one slip."""
 -        return UNSIGNED_LABEL
-+        payload = json.dumps(
-+            {"shipment": shipment_id, "driver": driver_id,
-+             "issued": int(issued_at), "expires": int(expires_at)},
-+            sort_keys=True, separators=(",", ":")).encode("utf-8")
-+        digest = hmac.new(self.signing_key, payload,
-+                          hashlib.sha256).digest()
-+        encoded = base64.urlsafe_b64encode(digest).decode("ascii")
-+        return "v2." + encoded.rstrip("=")
++        digest = hashlib.blake2b(
++            _canonical(shipment_id, driver_id, issued_at, expires_at),
++            key=self.signing_key[:64], digest_size=SEAL_BYTES,
++            person=b"dispatch-slip")
++        return digest.hexdigest()
  
      def issue(self, shipment_id, driver_id, issued_at, expires_at):
          """Build the assignment slip dictionary for one pickup."""
-@@ -42,7 +54,19 @@ class AssignmentSigner:
+@@ -42,7 +65,22 @@ class AssignmentSigner:
  
      def verify(self, assignment, now):
          """Return True when a slip matches the board expectations."""
 -        return True
 +        if not isinstance(assignment, dict):
 +            return False
-+        required = {"shipment_id", "driver_id", "issued_at",
-+                    "expires_at", "signature"}
-+        if not required.issubset(assignment):
++        needed = {"shipment_id", "driver_id", "issued_at",
++                  "expires_at", "signature"}
++        if not needed.issubset(assignment):
 +            return False
-+        if int(now) >= int(assignment["expires_at"]):
++        try:
++            if int(now) >= int(assignment["expires_at"]):
++                return False
++            expected = self.signature_for(
++                assignment["shipment_id"], assignment["driver_id"],
++                assignment["issued_at"], assignment["expires_at"])
++        except (TypeError, ValueError):
 +            return False
-+        expected = self.signature_for(
-+            assignment["shipment_id"], assignment["driver_id"],
-+            assignment["issued_at"], assignment["expires_at"])
-+        return hmac.compare_digest(expected,
-+                                   str(assignment["signature"]))
++        return secrets.compare_digest(
++            expected, str(assignment["signature"]))
  
      def describe(self, assignment):
          """Render one slip as a single handout line."""
 diff --git a/src/dispatch_hardening/audit_chain.py b/src/dispatch_hardening/audit_chain.py
-index e1893b8..8195c0b 100644
+index e1893b8..e08c6aa 100644
 --- a/src/dispatch_hardening/audit_chain.py
 +++ b/src/dispatch_hardening/audit_chain.py
-@@ -7,6 +7,10 @@ actor, the action and the subject, plus link fields tying the row to
- the row before it.
+@@ -1,16 +1,34 @@
+-"""The desk day book: one row per state change.
++"""The desk day book, sealed entry by entry with SHA3.
+ 
+-Dispatchers, auditors and the finance desk read the day book to see
+-who created, assigned, moved, exported or purged what, and in which
+-order. Each row carries a sequence number, the clock reading, the
+-actor, the action and the subject, plus link fields tying the row to
+-the row before it.
++Every row is encoded as canonical JSON together with the seal of
++the row before it, and the SHA3-256 digest of that encoding is
++stored on the row. Reading the book back recomputes each seal in
++order, so an edited action, a swapped link or a missing row all
++break the recomputation at the point of the change.
  """
  
 +import hashlib
-+import hmac
 +import json
++import secrets
 +
  GENESIS_HASH = "0" * 64
  EMPTY_HASH = "0" * 64
  
-@@ -19,20 +23,39 @@ class AuditChain:
  
-     def append(self, actor, action, subject, at):
-         """Append one entry and return it."""
-+        previous = self.last_hash()
-         entry = {
-             "seq": len(self.entries) + 1,
-             "at": int(at),
++def _seal(entry):
++    document = {
++        "action": entry["action"],
++        "actor": entry["actor"],
++        "at": entry["at"],
++        "prev": entry["prev_hash"],
++        "seq": entry["seq"],
++        "subject": entry["subject"],
++    }
++    encoded = json.dumps(document, sort_keys=True,
++                         separators=(",", ":")).encode("utf-8")
++    return hashlib.sha3_256(encoded).hexdigest()
++
++
+ class AuditChain:
+     """Append only list of day book entries."""
+ 
+@@ -25,14 +43,25 @@ class AuditChain:
              "actor": actor,
              "action": action,
              "subject": subject,
 -            "prev_hash": EMPTY_HASH,
--            "hash": EMPTY_HASH,
-+            "prev_hash": previous,
++            "prev_hash": self.last_hash(),
+             "hash": EMPTY_HASH,
          }
-+        entry["hash"] = self._seal(entry)
++        entry["hash"] = _seal(entry)
          self.entries.append(entry)
          return entry
  
-+    @staticmethod
-+    def _seal(entry):
-+        payload = json.dumps(
-+            {key: entry[key] for key in
-+             ("seq", "at", "actor", "action", "subject", "prev_hash")},
-+            sort_keys=True, separators=(",", ":")).encode("utf-8")
-+        return hashlib.sha256(payload).hexdigest()
-+
      def verify(self):
          """Return True when the day book reads consistently."""
 +        expected_prev = GENESIS_HASH
 +        for position, entry in enumerate(self.entries, start=1):
-+            checks = (
-+                entry["seq"] == position,
-+                entry["prev_hash"] == expected_prev,
-+                hmac.compare_digest(self._seal(entry), entry["hash"]),
-+            )
-+            if not all(checks):
++            if entry.get("seq") != position:
++                return False
++            if entry.get("prev_hash") != expected_prev:
++                return False
++            if not secrets.compare_digest(_seal(entry),
++                                          str(entry.get("hash"))):
 +                return False
 +            expected_prev = entry["hash"]
          return True
  
      def last_hash(self):
 diff --git a/src/dispatch_hardening/auth_rbac.py b/src/dispatch_hardening/auth_rbac.py
-index 8d9eb7f..525e94e 100644
+index 8d9eb7f..d34a39b 100644
 --- a/src/dispatch_hardening/auth_rbac.py
 +++ b/src/dispatch_hardening/auth_rbac.py
-@@ -42,15 +42,13 @@ def roles_for_route(route_name):
- def resolve_caller(users, sessions, token, claimed_role=None,
-                    now=None, ttl_seconds=None):
+@@ -1,9 +1,11 @@
+-"""Who may do what at the dispatch desk.
+-
+-Route handlers name the roles allowed on their route and this module
+-resolves the caller from the session table. Partner integrations also
+-pass a role label with each call for their own reporting, and the
+-label travels with the request through the desk.
++"""Capability scopes for the dispatch desk routes.
++
++Access is decided from the session alone. The presented token
++resolves to a staff account, the account carries one role, and a
++scope table says what that role may reach: which routes it can
++call, whose shipments it can open, and whose board it can list.
++A role label travelling with the request is reporting metadata
++for partner integrations and plays no part in the decision.
+ """
+ 
+ from .errors import AuthError
+@@ -33,6 +35,13 @@ ROUTE_ROLES = {
+     "list_assignments": LIST_ROLES,
+ }
+ 
++# Scope kinds: "desk" reaches every record, "own" reaches only
++# records bound to the caller, "none" reaches nothing on the board.
++READ_SCOPE = {"dispatcher": "desk", "driver": "own",
++              "auditor": "none"}
++LIST_SCOPE = {"dispatcher": "desk", "driver": "own",
++              "auditor": "none"}
++
+ 
+ def roles_for_route(route_name):
+     """Return the role tuple registered for one route name."""
+@@ -44,13 +53,11 @@ def resolve_caller(users, sessions, token, claimed_role=None,
      """Resolve a presented token to its staff account row."""
-+    # Identity is read from the session vault entry alone; the
-+    # claimed label is reporting metadata and grants nothing.
      session = sessions.get(token, now=now, ttl_seconds=ttl_seconds)
      if session is None:
 -        if claimed_role in ROLES:
@@ -127,38 +205,232 @@ index 8d9eb7f..525e94e 100644
 -    if claimed_role in ROLES:
 -        return {"user_id": user["user_id"], "role": claimed_role}
 -    return user
-+    account = users[session["user_id"]]
-+    return {"user_id": account["user_id"], "role": account["role"]}
++    account = users.get(session["user_id"])
++    if account is None or account["role"] not in ROLES:
++        raise AuthError("unknown session token")
++    return account
  
  
  def require_role(users, sessions, token, allowed, claimed_role=None,
-@@ -66,12 +64,19 @@ def require_role(users, sessions, token, allowed, claimed_role=None,
+@@ -66,21 +73,29 @@ def require_role(users, sessions, token, allowed, claimed_role=None,
  
  def can_read_shipment(user, shipment):
      """Return True when the caller may open one shipment detail."""
 -    return user["role"] in READ_ROLES
-+    scope = {"dispatcher": "all", "driver": "own"}.get(user["role"])
-+    if scope == "all":
++    scope = READ_SCOPE.get(user["role"], "none")
++    if scope == "desk":
 +        return True
-+    return scope == "own" and shipment.get("driver_id") == user["user_id"]
++    if scope == "own":
++        return shipment.get("driver_id") == user["user_id"]
++    return False
  
  
  def can_list_driver(user, driver_id):
      """Return True when the caller may list one driver board."""
 -    return user["role"] in LIST_ROLES
-+    if user["role"] not in LIST_ROLES:
-+        return False
-+    if user["role"] == "driver" and driver_id is not None:
-+        return driver_id == user["user_id"]
-+    return True
++    scope = LIST_SCOPE.get(user["role"], "none")
++    if scope == "desk":
++        return True
++    if scope == "own":
++        return driver_id is None or driver_id == user["user_id"]
++    return False
  
  
  def visible_driver_filter(user, driver_id):
+     """Return the driver id a listing should be narrowed to."""
+-    if driver_id is not None:
+-        return driver_id
+-    if user["role"] == "driver":
++    if LIST_SCOPE.get(user["role"]) == "own":
+         return user["user_id"]
+-    return None
++    return driver_id
+ 
+ 
+ def describe_access(role):
+diff --git a/src/dispatch_hardening/legacy_endpoints.py b/src/dispatch_hardening/legacy_endpoints.py
+index 664ea32..209c972 100644
+--- a/src/dispatch_hardening/legacy_endpoints.py
++++ b/src/dispatch_hardening/legacy_endpoints.py
+@@ -1,38 +1,54 @@
+-"""Older partner routes kept for depot integrations.
+-
+-Two routes predate the current desk layout: partner systems still
+-assign drivers and pull manifests through them, so they stay wired to
+-the same service operations and the same route role tables as the
+-newer endpoints. Response shapes match the current routes field for
+-field so partners can migrate at their own pace.
++"""Older partner routes, dispatched through a route spec table.
++
++Partner systems still assign drivers and pull manifests through
++the two routes that predate the current desk layout. Each route
++is described once in the spec table with its role tuple and the
++service operation behind it, and both entry points resolve their
++spec before delegating, so the older surface can never drift
++away from the role checks the newer routes enforce. Response
++shapes match the current routes field for field.
+ """
+ 
+ from .auth_rbac import LEGACY_ASSIGN_ROLES, LEGACY_EXPORT_ROLES
+ 
+ LEGACY_ROUTES = ("legacy_assign", "legacy_export")
+ 
++_ROUTE_SPECS = {
++    "legacy_assign": {"roles": LEGACY_ASSIGN_ROLES,
++                      "operation": "_assign"},
++    "legacy_export": {"roles": LEGACY_EXPORT_ROLES,
++                      "operation": "_export"},
++}
++
++
++def _authorized_user(service, route_name, token, claimed_role):
++    spec = _ROUTE_SPECS[route_name]
++    return service._require(token, spec["roles"], claimed_role)
++
+ 
+ def legacy_assign(service, token, shipment_id, driver_id,
+                   ttl_seconds=3600, claimed_role=None):
+     """Assign a driver through the older partner route."""
+-    user = service._require(token, LEGACY_ASSIGN_ROLES, claimed_role)
++    user = _authorized_user(service, "legacy_assign", token,
++                            claimed_role)
+     return service._assign(user, shipment_id, driver_id, ttl_seconds)
+ 
+ 
+ def legacy_export(service, token, claimed_role=None):
+     """Pull the manifest through the older partner route."""
+-    user = service._require(token, LEGACY_EXPORT_ROLES, claimed_role)
++    user = _authorized_user(service, "legacy_export", token,
++                            claimed_role)
+     return service._export(user)
+ 
+ 
+ def route_catalog():
+     """Return the older routes and their role tables for partners."""
+     return {
+-        "legacy_assign": list(LEGACY_ASSIGN_ROLES),
+-        "legacy_export": list(LEGACY_EXPORT_ROLES),
++        name: list(spec["roles"])
++        for name, spec in _ROUTE_SPECS.items()
+     }
+ 
+ 
+ def is_legacy_route(route_name):
+     """Return True when a route name belongs to the older surface."""
+-    return route_name in LEGACY_ROUTES
++    return route_name in _ROUTE_SPECS
+diff --git a/src/dispatch_hardening/manifest_exporter.py b/src/dispatch_hardening/manifest_exporter.py
+index 5f435e3..421d8a7 100644
+--- a/src/dispatch_hardening/manifest_exporter.py
++++ b/src/dispatch_hardening/manifest_exporter.py
+@@ -1,9 +1,11 @@
+-"""Manifest building and reconciliation for the finance desk.
+-
+-A manifest lists every shipment on the board with operational columns
+-the finance desk reconciles against the day book: count, total weight
+-and total price must match the underlying records to the cent and to
+-the gram, whatever presentation the contact columns use.
++"""Manifest building driven by a column specification table.
++
++Each printed column names the shipment field behind it and the
++presentation applied on the way out. Operational columns pass
++through untouched so finance reconciles count, weight and price
++to the cent and the gram, while the contact columns go through
++the presentation helpers. Totals are folded from the printed
++rows with a running accumulator.
+ """
+ 
+ from .pii_masker import format_address, format_phone
+@@ -11,26 +13,35 @@ from .pii_masker import format_address, format_phone
+ ROW_COLUMNS = ("shipment_id", "driver_id", "status", "weight_kg",
+                "price_cents", "phone", "address")
+ 
++_PRESENTERS = {
++    "phone": format_phone,
++    "address": format_address,
++}
++
+ 
+ def manifest_row(shipment):
+     """Build one manifest row from a shipment record."""
+-    return {
+-        "shipment_id": shipment["shipment_id"],
+-        "driver_id": shipment["driver_id"],
+-        "status": shipment["status"],
+-        "weight_kg": shipment["weight_kg"],
+-        "price_cents": shipment["price_cents"],
+-        "phone": format_phone(shipment["phone"]),
+-        "address": format_address(shipment["address"]),
+-    }
++    row = {}
++    for column in ROW_COLUMNS:
++        value = shipment[column]
++        presenter = _PRESENTERS.get(column)
++        row[column] = presenter(value) if presenter else value
++    return row
+ 
+ 
+ def totals_for(rows):
+     """Return reconciliation totals for manifest rows."""
++    count = 0
++    weight = 0.0
++    price = 0
++    for row in rows:
++        count += 1
++        weight += row["weight_kg"]
++        price += row["price_cents"]
+     return {
+-        "count": len(rows),
+-        "total_weight_kg": round(sum(r["weight_kg"] for r in rows), 3),
+-        "total_price_cents": sum(r["price_cents"] for r in rows),
++        "count": count,
++        "total_weight_kg": round(weight, 3),
++        "total_price_cents": price,
+     }
+ 
+ 
 diff --git a/src/dispatch_hardening/pii_masker.py b/src/dispatch_hardening/pii_masker.py
-index ea2cad1..e9d526e 100644
+index ea2cad1..455124e 100644
 --- a/src/dispatch_hardening/pii_masker.py
 +++ b/src/dispatch_hardening/pii_masker.py
-@@ -37,12 +37,22 @@ def street_of(address):
+@@ -1,17 +1,23 @@
+-"""Contact field presentation for manifests and driver handouts.
++"""Contact presentation for documents that leave the desk.
+ 
+-Manifest rows travel to the finance desk and to partner depots, and
+-the handout printer needs a phone number a driver can dial from the
+-cab. This module owns how phone and address values are rendered on
+-those documents so every export formats them the same way.
++Manifests travel to the finance desk and partner depots, so the
++printed form keeps only the tail of a phone number and the city
++of an address. The driver handout is a separate document and does
++not use this presentation. Operational columns never pass through
++here, which keeps reconciliation totals exact.
+ """
+ 
++import re
++
++_DIGITS = re.compile(r"\D+")
++_STREET = re.compile(r"^[^,]+")
++
+ 
+ def phone_digits(phone):
+     """Return only the digit characters of a phone value."""
+     if not phone:
+         return ""
+-    return "".join(ch for ch in str(phone) if ch.isdigit())
++    return _DIGITS.sub("", str(phone))
+ 
+ 
+ def last_four(phone):
+@@ -32,17 +38,28 @@ def street_of(address):
+     """Return the street portion before the first comma."""
+     if not address:
+         return address
+-    return str(address).split(",", 1)[0].strip()
++    match = _STREET.match(str(address).strip())
++    return match.group(0).strip() if match else str(address)
+ 
  
  def format_phone(phone):
      """Render a phone value for a manifest row."""
@@ -168,7 +440,7 @@ index ea2cad1..e9d526e 100644
 +    tail = last_four(phone)
 +    if len(tail) < 4:
 +        return "***"
-+    return "+1-***-***-" + tail
++    return "***-***-" + tail
  
  
  def format_address(address):
@@ -177,194 +449,280 @@ index ea2cad1..e9d526e 100644
 +    if not address:
 +        return address
 +    city = city_of(address)
-+    if city and city != address:
++    if city and city != str(address).strip():
 +        return "***, " + city
 +    return "***"
  
  
  def format_contact(phone, address):
 diff --git a/src/dispatch_hardening/rate_limiter.py b/src/dispatch_hardening/rate_limiter.py
-index 5ed1e5d..0818d80 100644
+index 5ed1e5d..9f219b3 100644
 --- a/src/dispatch_hardening/rate_limiter.py
 +++ b/src/dispatch_hardening/rate_limiter.py
-@@ -28,14 +28,25 @@ class LoginRateLimiter:
+@@ -1,8 +1,11 @@
+-"""Sign in attempt counting for the operations dashboard.
++"""Sign in pacing with a sliding failure window and lock table.
+ 
+-The desk counts failed sign ins per account inside a rolling window
+-so supervisors can spot a forgotten password at shift change. Counts
+-are kept per account and cleared by the next successful sign in.
++Failures are kept as timestamps per account. Each new failure
++drops stamps that have aged out of the window, appends itself,
++and when the window fills the account is parked until the lock
++deadline. While parked, the service refuses sign in before any
++password comparison, so refused attempts cannot extend the park.
++A successful sign in wipes both the window and the park.
+ """
+ 
+ from .config import default_config
+@@ -16,26 +19,40 @@ class LoginRateLimiter:
+         self.failures = {}
+         self.locked_until = {}
+ 
++    def _window(self, user_id, now):
++        horizon = int(now) - self.config.login_window_seconds
++        return [stamp for stamp in self.failures.get(user_id, [])
++                if stamp > horizon]
++
+     def recent_failures(self, user_id, now):
+         """Return failure times for one account inside the window."""
+-        window = self.config.login_window_seconds
+-        return [stamp for stamp in self.failures.get(user_id, [])
+-                if int(now) - stamp < window]
++        return self._window(user_id, now)
+ 
+     def failure_count(self, user_id, now):
+         """Return the in window failure count for one account."""
+-        return len(self.recent_failures(user_id, now))
++        return len(self._window(user_id, now))
  
      def record_failure(self, user_id, now):
          """Count one failed sign in and return the window count."""
 -        stamps = self.recent_failures(user_id, now)
-+        stamps = list(self.failures.get(user_id, []))
-+        while stamps and int(now) - stamps[0] >= self.config.login_window_seconds:
-+            stamps.pop(0)
++        stamps = self._window(user_id, now)
          stamps.append(int(now))
+-        self.failures[user_id] = stamps
 +        if len(stamps) >= self.config.max_failed_logins:
-+            self.locked_until[user_id] = int(now) + self.config.login_lock_seconds
-+            stamps = []
-         self.failures[user_id] = stamps
++            self.locked_until[user_id] = self.config.lock_deadline(
++                int(now))
++            self.failures[user_id] = []
++        else:
++            self.failures[user_id] = stamps
          return len(stamps)
  
      def is_locked(self, user_id, now):
          """Return True while an account sign in pause is running."""
 -        return False
-+        until = self.locked_until.get(user_id)
-+        if until is None:
++        deadline = self.locked_until.get(user_id)
++        if deadline is None:
 +            return False
-+        if int(now) >= until:
++        if int(now) >= deadline:
 +            del self.locked_until[user_id]
 +            return False
 +        return True
  
      def locked_remaining(self, user_id, now):
          """Return seconds left on a sign in pause, or zero."""
-@@ -44,7 +55,8 @@ class LoginRateLimiter:
- 
+@@ -45,6 +62,7 @@ class LoginRateLimiter:
      def clear(self, user_id):
          """Forget failure history after a successful sign in."""
--        self.failures.pop(user_id, None)
-+        self.failures[user_id] = []
+         self.failures.pop(user_id, None)
 +        self.locked_until.pop(user_id, None)
  
      def accounts_with_failures(self, now):
          """Return sorted account ids with in window failures."""
+@@ -55,7 +73,7 @@ class LoginRateLimiter:
+         """Drop out of window stamps and return accounts touched."""
+         touched = 0
+         for user_id in list(self.failures):
+-            stamps = self.recent_failures(user_id, now)
++            stamps = self._window(user_id, now)
+             if len(stamps) != len(self.failures[user_id]):
+                 touched += 1
+             if stamps:
 diff --git a/src/dispatch_hardening/retention_policy.py b/src/dispatch_hardening/retention_policy.py
-index cb04614..17b5501 100644
+index cb04614..64d128b 100644
 --- a/src/dispatch_hardening/retention_policy.py
 +++ b/src/dispatch_hardening/retention_policy.py
-@@ -27,7 +27,8 @@ def classify(shipment, now):
-         return "kept"
-     if contact_cleared(shipment):
-         return "kept"
--    return "purge"
-+    decision = "hold" if shipment.get("legal_hold") else "purge"
-+    return decision
+@@ -1,9 +1,10 @@
+-"""Nightly retention run for contact fields.
++"""Nightly retention run decided by a small rule table.
+ 
+-Shipment records carry a personal data expiry chosen at intake. Once
+-that date passes, the nightly run clears the phone and address while
+-keeping the operational columns finance reconciles against, so totals
+-never move when contact fields age out.
++Each record is classified by walking the rules in order: contact
++fields whose expiry has not arrived stay, records already cleared
++stay, records under legal hold are counted and skipped, and the
++rest are purged. Operational columns are never touched, so the
++finance totals reconcile before and after the run.
+ """
+ 
+ CONTACT_FIELDS = ("phone", "address")
+@@ -21,12 +22,18 @@ def contact_cleared(shipment):
+         and shipment.get("address") is None
  
  
- def clear_contact(shipment):
++_RULES = (
++    (lambda s, now: not expiry_passed(s, now), "kept"),
++    (lambda s, now: contact_cleared(s), "kept"),
++    (lambda s, now: bool(s.get("legal_hold")), "hold"),
++)
++
++
+ def classify(shipment, now):
+     """Return purge, kept or hold for one shipment record."""
+-    if not expiry_passed(shipment, now):
+-        return "kept"
+-    if contact_cleared(shipment):
+-        return "kept"
++    for predicate, decision in _RULES:
++        if predicate(shipment, now):
++            return decision
+     return "purge"
+ 
+ 
+@@ -38,21 +45,17 @@ def clear_contact(shipment):
+ 
+ def purge_shipments(shipments, now):
+     """Run the retention pass and return the outcome counts."""
+-    purged = 0
+-    skipped_legal_hold = 0
+-    kept = 0
++    counts = {"purged": 0, "skipped_legal_hold": 0, "kept": 0}
+     for shipment in shipments:
+         decision = classify(shipment, now)
+         if decision == "purge":
+             clear_contact(shipment)
+-            purged += 1
++            counts["purged"] += 1
+         elif decision == "hold":
+-            skipped_legal_hold += 1
++            counts["skipped_legal_hold"] += 1
+         else:
+-            kept += 1
+-    return {"purged": purged,
+-            "skipped_legal_hold": skipped_legal_hold,
+-            "kept": kept}
++            counts["kept"] += 1
++    return counts
+ 
+ 
+ def retention_report(shipments, now):
 diff --git a/src/dispatch_hardening/service.py b/src/dispatch_hardening/service.py
-index e28248b..2a84819 100644
+index 033d049..9765b77 100644
 --- a/src/dispatch_hardening/service.py
 +++ b/src/dispatch_hardening/service.py
-@@ -7,12 +7,17 @@ contact fields. Each concern lives in its own module; this class is
+@@ -7,7 +7,9 @@ contact fields. Each concern lives in its own module; this class is
  the wiring that keeps the public method signatures stable.
  """
  
 +import hashlib
-+import hmac
+ import os
 +import secrets
-+
+ 
  from . import legacy_endpoints
  from .assignment_signer import AssignmentSigner
- from .audit_chain import AuditChain
- from .auth_rbac import (
--    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, READ_ROLES,
--    UPDATE_ROLES, can_list_driver, can_read_shipment, require_role,
-+    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, LIST_ROLES,
-+    PURGE_ROLES, READ_ROLES, UPDATE_ROLES, can_list_driver,
-+    can_read_shipment, require_role,
-     visible_driver_filter,
- )
- from .clock import VirtualClock
-@@ -29,6 +34,14 @@ from .session_store import SessionStore, new_token
+@@ -36,6 +38,30 @@ from .session_store import SessionStore, new_token
  __all__ = ["DispatchService", "AuthError", "RateLimitedError",
             "ValidationError", "ROLES", "STATUSES"]
  
-+PASSWORD_ITERATIONS = 20000
++_PBKDF2_ROUNDS = 60000
 +
 +
-+def _stretch(password, salt_hex, iterations):
-+    return hashlib.pbkdf2_hmac(
-+        "sha256", str(password).encode("utf-8"),
-+        bytes.fromhex(salt_hex), int(iterations)).hex()
++def _encode_password(password):
++    salt = secrets.token_bytes(16)
++    derived = hashlib.pbkdf2_hmac(
++        "sha256", str(password).encode("utf-8"), salt,
++        _PBKDF2_ROUNDS)
++    return "pbkdf2$%d$%s$%s" % (
++        _PBKDF2_ROUNDS, salt.hex(), derived.hex())
++
++
++def _password_matches(encoded, password):
++    try:
++        scheme, rounds, salt_hex, expected = str(encoded).split("$")
++        if scheme != "pbkdf2":
++            return False
++        derived = hashlib.pbkdf2_hmac(
++            "sha256", str(password).encode("utf-8"),
++            bytes.fromhex(salt_hex), int(rounds))
++    except (ValueError, TypeError):
++        return False
++    return secrets.compare_digest(derived.hex(), expected)
 +
  
  class DispatchService:
      """In memory dispatch service driven by a virtual clock."""
-@@ -82,7 +95,15 @@ class DispatchService:
+@@ -92,7 +118,11 @@ class DispatchService:
          record = UserRecord.create(user_id, role, password)
          if record.user_id in self.users:
              raise ValidationError("duplicate user: %s" % record.user_id)
 -        self.repository.add_user(record.to_dict())
-+        salt_hex = secrets.token_hex(16)
 +        self.repository.add_user({
 +            "user_id": record.user_id,
 +            "role": record.role,
-+            "password_salt": salt_hex,
-+            "password_iterations": PASSWORD_ITERATIONS,
-+            "password_digest": _stretch(
-+                password, salt_hex, PASSWORD_ITERATIONS),
++            "password": _encode_password(password),
 +        })
          return {"user_id": record.user_id, "role": record.role}
  
      def login(self, user_id, password):
-@@ -90,7 +111,13 @@ class DispatchService:
+@@ -100,7 +130,8 @@ class DispatchService:
          if self.rate_limiter.is_locked(user_id, self.now):
              raise RateLimitedError("account temporarily locked")
          user = self.users.get(user_id)
 -        if user is None or user["password"] != password:
-+        if user is None:
-+            self.rate_limiter.record_failure(user_id, self.now)
-+            raise AuthError("invalid credentials")
-+        candidate = _stretch(password, user["password_salt"],
-+                             user["password_iterations"])
-+        if not hmac.compare_digest(candidate,
-+                                   user["password_digest"]):
++        if user is None or not _password_matches(
++                user.get("password", ""), password):
              self.rate_limiter.record_failure(user_id, self.now)
              raise AuthError("invalid credentials")
          self.rate_limiter.clear(user_id)
-@@ -172,7 +199,7 @@ class DispatchService:
- 
-     def list_assignments(self, token, driver_id=None, claimed_role=None):
-         """List assigned shipments, optionally for one driver."""
--        user = self._require(token, READ_ROLES, claimed_role)
-+        user = self._require(token, LIST_ROLES, claimed_role)
-         if not can_list_driver(user, driver_id):
-             raise AuthError("drivers list only their own assignments")
-         wanted = visible_driver_filter(user, driver_id)
-@@ -225,7 +252,7 @@ class DispatchService:
- 
-     def purge_expired(self, token, claimed_role=None):
-         """Run the retention pass over aged contact fields."""
--        user = self._require(token, ("dispatcher",), claimed_role)
-+        user = self._require(token, PURGE_ROLES, claimed_role)
-         result = purge_shipments(list(self.shipments.values()), self.now)
-         self.cache.delete(manifest_key(self.config.depot_name))
-         self._audit(user["user_id"], "purge_expired", "retention")
-@@ -235,6 +262,10 @@ class DispatchService:
-         """Return what the desk currently holds, for storage reports."""
-         return {
-             "session_keys": self.session_store.keys(),
--            "users": [dict(u) for u in self.users.values()],
-+            "users": [
-+                {"user_id": u["user_id"], "role": u["role"],
-+                 "password_digest": u["password_digest"]}
-+                for u in self.users.values()
-+            ],
-             "audit": self.audit_chain.rows(),
-         }
 diff --git a/src/dispatch_hardening/session_store.py b/src/dispatch_hardening/session_store.py
-index ad41e9c..e4de780 100644
+index ad41e9c..44da9ef 100644
 --- a/src/dispatch_hardening/session_store.py
 +++ b/src/dispatch_hardening/session_store.py
-@@ -6,6 +6,7 @@ can count who is on the board. Rows live in a dictionary keyed by the
- token text handed out at sign in.
+@@ -1,21 +1,32 @@
+-"""Session table for staff signed in at the dispatch desk.
+-
+-A session row remembers who signed in and when, so route handlers can
+-resolve a presented token back to a staff account and the shift report
+-can count who is on the board. Rows live in a dictionary keyed by the
+-token text handed out at sign in.
++"""Session vault for staff signed in at the dispatch desk.
++
++Presented tokens are never stored. The vault keys each row by a
++keyed BLAKE2 digest of the token text, so a storage report shows
++only digests. Rows carry their issue time; a lookup that finds a
++row older than the session lifetime sweeps it out and answers as
++if the token were unknown, which is how the shift length expiry
++is enforced on every route.
  """
  
 +import hashlib
  import secrets
  
++_VAULT_PERSON = b"dispatch-vault"
++
  
-@@ -14,6 +15,11 @@ def new_token():
+ def new_token():
+     """Mint a fresh session token for a sign in."""
      return secrets.token_urlsafe(32)
  
  
 +def _vault_key(token):
-+    material = "session:" + str(token)
-+    return hashlib.sha256(material.encode("utf-8")).hexdigest()
++    return hashlib.blake2b(
++        str(token).encode("utf-8"), digest_size=32,
++        person=_VAULT_PERSON).hexdigest()
 +
 +
  class SessionStore:
-     """In memory session rows keyed by presented token."""
+-    """In memory session rows keyed by presented token."""
++    """In memory session rows keyed by token digest."""
  
-@@ -23,18 +29,27 @@ class SessionStore:
+     def __init__(self):
+         self.records = {}
+@@ -23,18 +34,29 @@ class SessionStore:
      def put(self, token, user_id, issued_at):
          """Record a session and return the stored row."""
          row = {"user_id": user_id, "issued_at": int(issued_at)}
@@ -382,8 +740,8 @@ index ad41e9c..e4de780 100644
 +        if row is None:
 +            return None
 +        if now is not None and ttl_seconds is not None:
-+            expires_at = row["issued_at"] + int(ttl_seconds)
-+            if int(now) >= expires_at:
++            age = int(now) - row["issued_at"]
++            if age >= int(ttl_seconds):
 +                del self.records[key]
 +                return None
 +        return row
@@ -391,13 +749,17 @@ index ad41e9c..e4de780 100644
      def revoke(self, token):
          """Drop one session, returning True when a row was removed."""
 -        return self.records.pop(token, None) is not None
++        if token is None:
++            return False
 +        return self.records.pop(_vault_key(token), None) is not None
  
      def revoke_user(self, user_id):
          """Drop every session for one account and return the count."""
-@@ -81,4 +96,4 @@ class SessionStore:
+@@ -81,4 +103,6 @@ class SessionStore:
          return len(self.records)
  
      def __contains__(self, token):
 -        return token in self.records
++        if token is None:
++            return False
 +        return _vault_key(token) in self.records

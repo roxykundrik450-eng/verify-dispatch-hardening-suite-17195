@@ -38,15 +38,16 @@ SELECTIONS = {
     "M4": (True, [
         "tests.test_anti_cheat",
         "tests.test_dispatch_operations",
+        "tests.test_platform_runtime",
     ]),
 }
 
 EVIDENCE = (
-    "milestones/DAG.json", "milestones/trace.jsonl",
-    "docker-compose.yml", "db/init/001_schema.sql",
-    "db/init/002_seed.sql", "db/init/003_views.sql",
+    "milestones/DAG.json", "docker-compose.yml",
+    "db/init/001_schema.sql", "db/init/002_seed.sql",
+    "db/init/003_views.sql", "requirements.lock",
     "verification/SHA256SUMS", "verification/mutation_report.json",
-    "verification/model_trial_report.md",
+    "tests/test_live_integration.py",
 )
 
 
@@ -81,8 +82,11 @@ def main(argv):
         env["PYTHONPATH"] = os.pathsep.join(
             [str(repo / "src"), str(repo)])
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        for name in ("REQUIRE_LIVE_INFRA", "PGHOST", "REDIS_HOST",
+                     "API_BASE_URL"):
+            env.pop(name, None)
         result = subprocess.run(
-            [sys.executable, "-m", "unittest"] + selection,
+            [sys.executable, "-B", "-m", "unittest"] + selection,
             cwd=repo, env=env, capture_output=True, text=True,
             timeout=300)
         output = (result.stdout + result.stderr).strip()

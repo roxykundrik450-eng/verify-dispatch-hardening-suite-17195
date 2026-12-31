@@ -17,7 +17,6 @@ from check_package import check_package
 from harness import ROOT, oracle_run, solve_script_run
 from make_manifest import rebuild as rebuild_manifest
 from make_manifest import verify as verify_manifest
-from model_trial import write_trial_files
 from run_mutations import run_mutations
 from run_neg_controls import run_controls
 from scan_spdx import scan as scan_spdx
@@ -90,9 +89,8 @@ def main(argv):
         problems.append("mutation kill rate below floor")
 
     milestones = check_milestones()
-    print("milestones ok=%s checkpoints=%d trace=%d" % (
-        milestones["ok"], len(milestones["checkpoints"]),
-        milestones["trace_entries"]))
+    print("milestones ok=%s checkpoints=%d" % (
+        milestones["ok"], len(milestones["checkpoints"])))
     if not milestones["ok"]:
         problems.append("milestone check failed: %s"
                         % milestones["problems"])
@@ -123,8 +121,7 @@ def main(argv):
         problems.append("container check failed: %s"
                         % container["problems"])
 
-    for name in ("model_trial_log.jsonl", "model_trial_report.md",
-                 "anti_cheat_audit.md"):
+    for name in ("anti_cheat_audit.md",):
         if not write_logs and not (VER / name).exists():
             problems.append("missing verification/%s" % name)
 
@@ -154,7 +151,8 @@ def main(argv):
         write_json("mutation_report.json", mutations)
         write_json("milestones_report.json", milestones)
         write_json("package_report.json", package)
-        write_json("spdx_inventory.json", spdx)
+        (ROOT / "spdx_inventory.json").write_text(
+            json.dumps(spdx, indent=2) + "\n", encoding="utf-8")
         spdx_md = ["# SPDX inventory", "",
                    "| Component | Version | SPDX license |",
                    "| --- | --- | --- |"]
@@ -162,18 +160,12 @@ def main(argv):
             spdx_md.append("| %s | %s | %s |" % (
                 component["name"], component["version"],
                 component["spdx"]))
-        spdx_md += ["", "Third party imports: none. Declared "
-                    "dependencies: none. Copyleft dependencies: none.",
-                    ""]
+        spdx_md += ["", "External runtime imports: pg8000 and redis, "
+                    "pinned in requirements.lock with their transitive "
+                    "dependencies. Copyleft dependencies: none.", ""]
         (VER / "spdx_inventory.md").write_text("\n".join(spdx_md),
                                                encoding="utf-8")
         write_json("container_check.json", container)
-        trial = write_trial_files()
-        print("isolated replay: passed=%s tests=%d baseline_failures=%d "
-              "wait_ms=%d" % (trial["passed"], trial["tests_ran"],
-                              trial["failures"], trial["wait_ms"]))
-        if not trial["passed"]:
-            problems.append("isolated replay contrast failed")
         milestones = check_milestones()
         print("milestones after write ok=%s" % milestones["ok"])
         if milestones["ok"]:

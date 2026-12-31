@@ -1,10 +1,10 @@
 {
   "milestone_id": "M4",
-  "title": "Mutation run, isolated replay, anti-cheat audit, packaging",
+  "title": "Mutation run, live integration, anti-cheat audit, packaging",
   "status": "complete",
   "files": [
     "verification/mutation_report.json",
-    "verification/model_trial_report.md",
+    "tests/test_live_integration.py",
     "verification/anti_cheat_audit.md",
     "verification/package_report.json",
     "verification/SHA256SUMS",
@@ -12,7 +12,7 @@
   ],
   "behaviors": [
     "mutation kill rate at or above floor",
-    "replay and anti-cheat records present",
+    "live integration and anti-cheat records present",
     "package shape gates pass",
     "checksum manifest verifies"
   ],

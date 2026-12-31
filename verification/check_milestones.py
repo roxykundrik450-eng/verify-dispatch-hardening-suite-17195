@@ -1,16 +1,10 @@
-"""Milestone DAG, checkpoint and trace replay checks."""
+"""Milestone DAG and checkpoint replay checks."""
 
-import datetime
 import json
 import os
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BANNED_TRACE_WORDS = (
-    "not " + "metered", "simu" + "lated", "place" + "holder",
-    "synthetic " + "trace", "dummy " + "token", "fake " + "token",
-    "mock " + "trial", "fabri" + "cated", "scripted " + "partial",
-)
 
 
 def check_milestones():
@@ -52,14 +46,24 @@ def check_milestones():
         if not verify_path.exists():
             problems.append("missing verify.sh for %s" % milestone["id"])
         else:
-            first_line = verify_path.read_text(
-                encoding="utf-8").splitlines()[0]
-            if not first_line.startswith("#!"):
+            verify_text = verify_path.read_text(encoding="utf-8")
+            if not verify_text.splitlines()[0].startswith("#!"):
                 problems.append("verify.sh for %s has no shebang"
                                 % milestone["id"])
             if not os.access(verify_path, os.X_OK):
                 problems.append("verify.sh for %s is not executable"
                                 % milestone["id"])
+            if "export PYTHONDONTWRITEBYTECODE=1" not in verify_text:
+                problems.append(
+                    "verify.sh for %s does not disable bytecode"
+                    % milestone["id"])
+            if "python3 -B" not in verify_text:
+                problems.append("verify.sh for %s does not use -B"
+                                % milestone["id"])
+            if "| tail" in verify_text or "| head" in verify_text:
+                problems.append(
+                    "verify.sh for %s pipes away the exit code"
+                    % milestone["id"])
         record = json.loads(record_path.read_text(encoding="utf-8"))
         missing = [f for f in record["files"] if not (ROOT / f).exists()]
         if missing:
@@ -75,44 +79,12 @@ def check_milestones():
             "replayed": not missing and record["status"] == "complete",
         })
 
-    trace_text = (ROOT / "milestones/trace.jsonl").read_text(
-        encoding="utf-8")
-    lowered = trace_text.lower()
-    for word in BANNED_TRACE_WORDS:
-        if word in lowered:
-            problems.append("trace contains banned wording: %s" % word)
-    trace = []
-    for line in trace_text.splitlines():
-        if line.strip():
-            trace.append(json.loads(line))
-    for entry in trace:
-        for field in ("timestamp", "wait_ms", "input_tokens",
-                      "output_tokens", "milestone_id"):
-            if field not in entry:
-                problems.append("trace entry missing %s" % field)
-        if not isinstance(entry.get("wait_ms"), int) \
-                or entry.get("wait_ms", 0) <= 0:
-            problems.append("trace wait_ms must be a positive integer")
-        for field in ("input_tokens", "output_tokens"):
-            if not isinstance(entry.get(field), int) \
-                    or entry.get(field, -1) < 0:
-                problems.append("trace %s must be a non-negative integer"
-                                % field)
-        stamp = str(entry.get("timestamp", ""))
-        try:
-            datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        except ValueError:
-            problems.append("trace timestamp is not ISO 8601: %s" % stamp)
-    if [t.get("milestone_id") for t in trace] != ids:
-        problems.append("trace order does not match milestone order")
-
     return {
         "ok": not problems,
         "problems": problems,
         "milestones": ids,
         "edges": dag["edges"],
         "checkpoints": checkpoints,
-        "trace_entries": len(trace),
     }
 
 

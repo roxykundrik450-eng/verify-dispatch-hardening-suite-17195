@@ -12,5 +12,5 @@ if [ "${ALT:-0}" = "1" ]; then
 else
   PATCH="solution/reference.patch"
 fi
-python3 "$ROOT/solution/apply_patch.py" "$ROOT/$PATCH" "$ROOT"
+PYTHONDONTWRITEBYTECODE=1 python3 -B "$ROOT/solution/apply_patch.py" "$ROOT/$PATCH" "$ROOT"
 echo "applied $PATCH"

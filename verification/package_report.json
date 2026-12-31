@@ -1,11 +1,12 @@
 {
   "ok": true,
   "problems": [],
-  "src_files": 21,
-  "src_bytes": 67455,
-  "duplicate_line_ratio": 0.1086,
-  "test_bytes": 38995,
+  "src_files": 22,
+  "src_bytes": 96974,
+  "duplicate_line_ratio": 0.1141,
+  "test_bytes": 58355,
   "sql_files": 3,
   "sql_bytes": 6569,
-  "has_db_compose": true
+  "has_db_compose": true,
+  "duplicate_files": []
 }

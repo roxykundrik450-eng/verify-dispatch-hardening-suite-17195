@@ -1,56 +1,72 @@
 """Static container definition checks.
 
 The authoring sandbox has no Docker daemon, so this checker verifies
-the definition that a clean host will build: pinned solve image,
-Postgres and Redis services with healthchecks on an internal
-network, SQL init scripts mounted into Postgres, and a solve image
-that copies no grading material. It records plainly that the image
-build was not executed locally.
+the definition that a clean host will build: pinned image with the
+locked drivers installed, five compose services with healthchecks
+on an internal bridge network, SQL init scripts mounted into
+Postgres, and an image that copies no grading material. It records
+plainly that the image build and the live compose run were not
+executed locally.
 """
 
 import pathlib
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FORBIDDEN_COPIES = ("COPY tests", "COPY solution", "COPY checkpoints",
+FORBIDDEN_COPIES = ("COPY tests", "COPY verifier", "COPY solution",
+                    "COPY checkpoints", "COPY audit",
                     "COPY verification", "COPY milestones")
+REQUIRED_COPIES = ("COPY requirements.lock", "COPY src/",
+                   "COPY db/init/", "COPY fixtures/",
+                   "COPY instruction.md")
 
 
 def check():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    env_dockerfile = (ROOT / "environment/Dockerfile").read_text(
-        encoding="utf-8")
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     problems = []
-    for label, text in (("Dockerfile", dockerfile),
-                        ("environment/Dockerfile", env_dockerfile)):
-        if "FROM python:3.12.8-slim-bookworm" not in text:
-            problems.append("%s base image not pinned" % label)
-        if "pip install" in text or "apt-get" in text:
-            problems.append("%s installs packages at build time" % label)
-        for needle in FORBIDDEN_COPIES:
-            if needle in text:
-                problems.append("%s copies %s" % (label, needle))
-        if "COPY src/" not in text:
-            problems.append("%s does not copy starter workspace" % label)
-        if "COPY db/" not in text:
-            problems.append("%s does not copy db init scripts" % label)
+    if "FROM python:3.12.8-slim-bookworm" not in dockerfile:
+        problems.append("Dockerfile base image not pinned")
+    if "pip install --no-cache-dir -r requirements.lock" \
+            not in dockerfile:
+        problems.append("Dockerfile does not install the lockfile")
+    if "PYTHONDONTWRITEBYTECODE=1" not in dockerfile:
+        problems.append("Dockerfile does not disable bytecode")
+    if "PYTHONUNBUFFERED=1" not in dockerfile:
+        problems.append("Dockerfile is not unbuffered")
+    for needle in FORBIDDEN_COPIES:
+        if needle in dockerfile:
+            problems.append("Dockerfile copies %s" % needle)
+    for needle in REQUIRED_COPIES:
+        if needle not in dockerfile:
+            problems.append("Dockerfile missing %s" % needle)
     compose_needs = (
-        ("postgres:16-alpine", "postgres service image"),
-        ("redis:7.2-alpine", "redis service image"),
+        ("postgres:16.4-alpine", "db service image"),
+        ("redis:7.2-alpine", "cache service image"),
         ("pg_isready", "postgres healthcheck"),
         ("redis-cli", "redis healthcheck"),
         ("healthcheck:", "healthchecks"),
+        ("driver: bridge", "bridge network driver"),
         ("internal: true", "internal network"),
         ("./db/init:/docker-entrypoint-initdb.d:ro", "sql init mount"),
         ("condition: service_healthy", "healthy depends_on"),
-        ("dockerfile: Dockerfile", "solve build"),
+        ("dockerfile: Dockerfile", "service build"),
+        ("PGHOST: db", "verify postgres host"),
+        ("REDIS_HOST: cache", "verify redis host"),
+        ("API_BASE_URL: http://api:8080", "verify api base"),
+        ('REQUIRE_LIVE_INFRA: "1"', "verify live flag"),
+        ("/health", "api health route"),
     )
     for needle, label in compose_needs:
         if needle not in compose:
             problems.append("compose missing %s" % label)
-    if compose.count("healthcheck:") < 2:
-        problems.append("compose needs healthchecks on both data services")
+    for service in ("db:", "cache:", "api:", "solve:", "verify:"):
+        if "\n  " + service not in compose:
+            problems.append("compose missing service %s" % service)
+    if compose.count("healthcheck:") < 3:
+        problems.append("compose needs healthchecks on db, cache, api")
+    if "network_mode: none" in compose:
+        problems.append("compose isolates a service from the network")
     if "ports:" in compose:
         problems.append("compose publishes ports off the internal network")
     sql_files = sorted((ROOT / "db" / "init").glob("*.sql"))
@@ -61,18 +77,21 @@ def check():
         "ok": not problems,
         "problems": problems,
         "base_image": "python:3.12.8-slim-bookworm",
-        "services": ["postgres:16-alpine", "redis:7.2-alpine", "solve"],
+        "services": ["db", "cache", "api", "solve", "verify"],
+        "service_images": ["postgres:16.4-alpine", "redis:7.2-alpine"],
         "sql_init_files": [path.name for path in sql_files],
         "solve_isolated_from": ["/tests", "/solution", "/checkpoints",
-                                "/verification"],
-        "package_installs_at_build": False,
-        "network": "internal compose network, no published ports",
+                                "/audit", "/verification"],
+        "package_installs_at_build": True,
+        "lockfile": "requirements.lock",
+        "network": "internal bridge network, no published ports",
         "docker_cli_present_locally": docker_present,
         "docker_build_run_locally": False,
-        "note": ("No Docker daemon in the authoring sandbox; definition "
-                 "checked statically. Standard library only runtime "
-                 "means the solve build needs no downloads beyond the "
-                 "pinned base image."),
+        "live_compose_run_locally": False,
+        "note": ("No Docker daemon in the authoring sandbox; the "
+                 "definition is checked statically here and the "
+                 "live compose verify run belongs to the "
+                 "acceptance host."),
     }
 
 

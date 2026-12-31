@@ -3,9 +3,15 @@
   "problems": [],
   "base_image": "python:3.12.8-slim-bookworm",
   "services": [
-    "postgres:16-alpine",
-    "redis:7.2-alpine",
-    "solve"
+    "db",
+    "cache",
+    "api",
+    "solve",
+    "verify"
+  ],
+  "service_images": [
+    "postgres:16.4-alpine",
+    "redis:7.2-alpine"
   ],
   "sql_init_files": [
     "001_schema.sql",
@@ -16,11 +22,14 @@
     "/tests",
     "/solution",
     "/checkpoints",
+    "/audit",
     "/verification"
   ],
-  "package_installs_at_build": false,
-  "network": "internal compose network, no published ports",
+  "package_installs_at_build": true,
+  "lockfile": "requirements.lock",
+  "network": "internal bridge network, no published ports",
   "docker_cli_present_locally": false,
   "docker_build_run_locally": false,
-  "note": "No Docker daemon in the authoring sandbox; definition checked statically. Standard library only runtime means the solve build needs no downloads beyond the pinned base image."
+  "live_compose_run_locally": false,
+  "note": "No Docker daemon in the authoring sandbox; the definition is checked statically here and the live compose verify run belongs to the acceptance host."
 }

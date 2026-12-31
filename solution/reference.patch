@@ -208,30 +208,32 @@ index cb04614..09cfed0 100644
  
  
 diff --git a/src/dispatch_hardening/service.py b/src/dispatch_hardening/service.py
-index e28248b..2272746 100644
+index 033d049..47c3464 100644
 --- a/src/dispatch_hardening/service.py
 +++ b/src/dispatch_hardening/service.py
-@@ -7,12 +7,17 @@ contact fields. Each concern lives in its own module; this class is
+@@ -7,15 +7,18 @@ contact fields. Each concern lives in its own module; this class is
  the wiring that keeps the public method signatures stable.
  """
  
 +import hashlib
 +import hmac
+ import os
 +import secrets
-+
+ 
  from . import legacy_endpoints
  from .assignment_signer import AssignmentSigner
  from .audit_chain import AuditChain
  from .auth_rbac import (
 -    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, READ_ROLES,
 -    UPDATE_ROLES, can_list_driver, can_read_shipment, require_role,
+-    visible_driver_filter,
 +    ASSIGN_ROLES, AUDIT_ROLES, CREATE_ROLES, EXPORT_ROLES, LIST_ROLES,
 +    PURGE_ROLES, READ_ROLES, UPDATE_ROLES, can_list_driver,
-+    can_read_shipment, require_role,
-     visible_driver_filter,
++    can_read_shipment, require_role, visible_driver_filter,
  )
  from .clock import VirtualClock
-@@ -30,6 +35,11 @@ __all__ = ["DispatchService", "AuthError", "RateLimitedError",
+ from .config import default_config
+@@ -37,6 +40,11 @@ __all__ = ["DispatchService", "AuthError", "RateLimitedError",
             "ValidationError", "ROLES", "STATUSES"]
  
  
@@ -243,7 +245,7 @@ index e28248b..2272746 100644
  class DispatchService:
      """In memory dispatch service driven by a virtual clock."""
  
-@@ -82,7 +92,13 @@ class DispatchService:
+@@ -92,7 +100,13 @@ class DispatchService:
          record = UserRecord.create(user_id, role, password)
          if record.user_id in self.users:
              raise ValidationError("duplicate user: %s" % record.user_id)
@@ -258,7 +260,7 @@ index e28248b..2272746 100644
          return {"user_id": record.user_id, "role": record.role}
  
      def login(self, user_id, password):
-@@ -90,7 +106,13 @@ class DispatchService:
+@@ -100,7 +114,13 @@ class DispatchService:
          if self.rate_limiter.is_locked(user_id, self.now):
              raise RateLimitedError("account temporarily locked")
          user = self.users.get(user_id)
@@ -273,7 +275,7 @@ index e28248b..2272746 100644
              self.rate_limiter.record_failure(user_id, self.now)
              raise AuthError("invalid credentials")
          self.rate_limiter.clear(user_id)
-@@ -172,7 +194,7 @@ class DispatchService:
+@@ -184,7 +204,7 @@ class DispatchService:
  
      def list_assignments(self, token, driver_id=None, claimed_role=None):
          """List assigned shipments, optionally for one driver."""
@@ -282,7 +284,7 @@ index e28248b..2272746 100644
          if not can_list_driver(user, driver_id):
              raise AuthError("drivers list only their own assignments")
          wanted = visible_driver_filter(user, driver_id)
-@@ -225,7 +247,7 @@ class DispatchService:
+@@ -237,7 +257,7 @@ class DispatchService:
  
      def purge_expired(self, token, claimed_role=None):
          """Run the retention pass over aged contact fields."""
@@ -291,7 +293,7 @@ index e28248b..2272746 100644
          result = purge_shipments(list(self.shipments.values()), self.now)
          self.cache.delete(manifest_key(self.config.depot_name))
          self._audit(user["user_id"], "purge_expired", "retention")
-@@ -235,6 +257,10 @@ class DispatchService:
+@@ -247,7 +267,11 @@ class DispatchService:
          """Return what the desk currently holds, for storage reports."""
          return {
              "session_keys": self.session_store.keys(),
@@ -303,6 +305,7 @@ index e28248b..2272746 100644
 +            ],
              "audit": self.audit_chain.rows(),
          }
+ 
 diff --git a/src/dispatch_hardening/session_store.py b/src/dispatch_hardening/session_store.py
 index ad41e9c..d225a60 100644
 --- a/src/dispatch_hardening/session_store.py

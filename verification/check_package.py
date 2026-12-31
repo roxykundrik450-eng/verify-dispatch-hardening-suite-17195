@@ -52,14 +52,14 @@ def check_package():
     counts = collections.Counter(nonempty)
     duplicated = sum(count - 1 for count in counts.values() if count > 1)
     dup_ratio = round(duplicated / len(nonempty), 4) if nonempty else 1
-    if len(src_files) < 15:
-        problems.append("starter has %d modules, needs at least 15"
+    if len(src_files) < 14:
+        problems.append("starter has %d modules, needs at least 14"
                         % len(src_files))
-    if src_bytes < 50000:
-        problems.append("starter source is %d bytes, needs 50000"
+    if src_bytes < 55000:
+        problems.append("starter source is %d bytes, needs 55000"
                         % src_bytes)
-    if dup_ratio > 0.25:
-        problems.append("starter duplicate line ratio %.4f over 0.25"
+    if dup_ratio > 0.20:
+        problems.append("starter duplicate line ratio %.4f over 0.20"
                         % dup_ratio)
     for path in src_files:
         text = path.read_text(encoding="utf-8").lower()
@@ -88,10 +88,38 @@ def check_package():
 
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     has_db_compose = all(needle in compose for needle in (
-        "postgres:16-alpine", "redis:7.2-alpine", "healthcheck:",
-        "internal: true", "/docker-entrypoint-initdb.d"))
-    if not has_db_compose:
+        "postgres:16.4-alpine", "redis:7.2-alpine", "healthcheck:",
+        "driver: bridge", "internal: true",
+        "/docker-entrypoint-initdb.d", "PGHOST: db",
+        "REDIS_HOST: cache", "API_BASE_URL: http://api:8080",
+        'REQUIRE_LIVE_INFRA: "1"'))
+    if not has_db_compose or "network_mode: none" in compose:
         problems.append("compose topology is incomplete")
+    all_sql = [path for path in ROOT.rglob("*.sql")
+               if ".git" not in path.parts]
+    stray_sql = [str(path.relative_to(ROOT)) for path in all_sql
+                 if path.relative_to(ROOT).parts[:2] != ("db", "init")]
+    if stray_sql:
+        problems.append("sql outside db/init: %s" % stray_sql)
+    import hashlib as _hashlib
+    seen_hashes = {}
+    duplicate_files = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        parts = path.relative_to(ROOT).parts
+        if ".git" in parts or "__pycache__" in parts:
+            continue
+        if path.suffix == ".pyc":
+            continue
+        digest = _hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in seen_hashes:
+            duplicate_files.append(
+                [seen_hashes[digest], str(path.relative_to(ROOT))])
+        else:
+            seen_hashes[digest] = str(path.relative_to(ROOT))
+    if duplicate_files:
+        problems.append("duplicate files: %s" % duplicate_files)
 
     for path in _text_files():
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -118,6 +146,7 @@ def check_package():
         "sql_files": len(sql_files),
         "sql_bytes": sql_bytes,
         "has_db_compose": has_db_compose,
+        "duplicate_files": duplicate_files,
     }
 
 

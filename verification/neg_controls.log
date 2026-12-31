@@ -1,8 +1,8 @@
 Negative controls: partial fixes must be rejected
 
-NC1 roles guarded only on new routes rejected=True ran=70 failures=1 errors=0 exit_code=1
-NC2 masking that drops reconciliation totals rejected=True ran=70 failures=4 errors=0 exit_code=1
-NC3 purge that ignores legal hold rejected=True ran=70 failures=2 errors=0 exit_code=1
-NC4 claimed role trusted and address left unmasked rejected=True ran=70 failures=3 errors=0 exit_code=1
-NC5 raw session keys and raw passwords at rest rejected=True ran=70 failures=2 errors=0 exit_code=1
-NC6 slip and day book checks that always pass rejected=True ran=70 failures=7 errors=0 exit_code=1
+NC1 roles guarded only on new routes rejected=True ran=80 failures=1 errors=0 exit_code=1
+NC2 masking that drops reconciliation totals rejected=True ran=80 failures=4 errors=0 exit_code=1
+NC3 purge that ignores legal hold rejected=True ran=80 failures=2 errors=0 exit_code=1
+NC4 claimed role trusted and address left unmasked rejected=True ran=80 failures=3 errors=0 exit_code=1
+NC5 raw session keys and raw passwords at rest rejected=True ran=80 failures=2 errors=0 exit_code=1
+NC6 slip and day book checks that always pass rejected=True ran=80 failures=7 errors=0 exit_code=1

@@ -1,10 +1,10 @@
 Reference patch against behavior suite (must pass)
-ran=70 failures=0 errors=0 exit_code=0 elapsed_seconds=0.11
+ran=80 failures=0 errors=0 exit_code=0 elapsed_seconds=1.846
 
 test_instruction_does_not_leak_solution (test_anti_cheat.AntiCheatTest.test_instruction_does_not_leak_solution) ... ok
 test_no_real_looking_contact_data_in_fixtures (test_anti_cheat.AntiCheatTest.test_no_real_looking_contact_data_in_fixtures) ... ok
 test_source_does_not_reference_grading_artifacts (test_anti_cheat.AntiCheatTest.test_source_does_not_reference_grading_artifacts) ... ok
-test_source_has_no_network_or_process_imports (test_anti_cheat.AntiCheatTest.test_source_has_no_network_or_process_imports) ... ok
+test_source_imports_stay_on_the_allowlist (test_anti_cheat.AntiCheatTest.test_source_imports_stay_on_the_allowlist) ... ok
 test_chain_verifies_and_records_actions (test_dispatch_hardening.AuditChainTest.test_chain_verifies_and_records_actions) ... ok
 test_deleted_entry_breaks_chain (test_dispatch_hardening.AuditChainTest.test_deleted_entry_breaks_chain) ... ok
 test_edited_action_breaks_chain (test_dispatch_hardening.AuditChainTest.test_edited_action_breaks_chain) ... ok
@@ -71,8 +71,18 @@ test_sql_builders_are_parameterized (test_dispatch_operations.RepositoryShapeTes
 test_load_and_grouping (test_dispatch_operations.RoutePlannerTest.test_load_and_grouping) ... ok
 test_sequence_and_estimate (test_dispatch_operations.RoutePlannerTest.test_sequence_and_estimate) ... ok
 test_zones_and_grid (test_dispatch_operations.RoutePlannerTest.test_zones_and_grid) ... ok
+test_board_flow_persists_rows_cache_and_masked_export (test_live_integration.LiveIntegrationTests.test_board_flow_persists_rows_cache_and_masked_export) ... skipped 'live infrastructure not configured'
+test_claimed_role_and_driver_scope_hold_over_http (test_live_integration.LiveIntegrationTests.test_claimed_role_and_driver_scope_hold_over_http) ... skipped 'live infrastructure not configured'
+test_health_reports_real_postgres_and_redis (test_live_integration.LiveIntegrationTests.test_health_reports_real_postgres_and_redis) ... skipped 'live infrastructure not configured'
+test_every_module_is_import_reachable (test_platform_runtime.PlatformRuntimeTest.test_every_module_is_import_reachable) ... ok
+test_health_and_persist_shapes_offline_and_live (test_platform_runtime.PlatformRuntimeTest.test_health_and_persist_shapes_offline_and_live) ... ok
+test_http_health_route_on_real_socket (test_platform_runtime.PlatformRuntimeTest.test_http_health_route_on_real_socket) ... ok
+test_lockfile_dockerfile_and_compose_shape (test_platform_runtime.PlatformRuntimeTest.test_lockfile_dockerfile_and_compose_shape) ... ok
+test_main_entry_executes_every_module (test_platform_runtime.PlatformRuntimeTest.test_main_entry_executes_every_module) ... ok
+test_no_duplicate_files_and_single_sql_home (test_platform_runtime.PlatformRuntimeTest.test_no_duplicate_files_and_single_sql_home) ... ok
+test_real_driver_wiring_is_present (test_platform_runtime.PlatformRuntimeTest.test_real_driver_wiring_is_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 70 tests in 0.009s
+Ran 80 tests in 1.732s
 
-OK
+OK (skipped=3)
